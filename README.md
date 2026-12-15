@@ -8,13 +8,17 @@ Simulador estático para navegador con WebGL 2. No necesita compilación ni depe
 2. En Settings → Pages selecciona Deploy from a branch, la rama main y la carpeta / (root). Guarda los cambios.
 3. Abre la URL que indique Pages. En teléfono gira la pantalla en horizontal.
 
-Usa un servidor HTTP para pruebas locales de esta carpeta. Para jugar sin servidor utiliza el archivo Pegaso.html independiente. La descarga inicial incluye el GLB original y el panorama HDR.
+Para pruebas locales sirve la raíz por HTTP. La portada index.html detecta el dispositivo y muestra una guía. La aplicación instalada inicia en juego.html. Al abrir el juego, se descargan el GLB original, el panorama HDR y las texturas. Requiere conexión.
+
+## Taller
+
+Elige Carrocería, Rines o Interior para enfocar cada zona. Las muestras y el selector personalizado cambian únicamente la zona elegida. En el interior se sustituyen los acentos verdes. Ver anterior compara la propuesta completa con la configuración inicial. Guardar conserva las tres elecciones en el dispositivo. La X descarta la propuesta.
 
 ## Controles
 
-- Teléfono horizontal. Desliza el control izquierdo desde el centro para girar. Mantén GAS para acelerar o FRENO / R para frenar y pasar a reversa. MANO activa el freno de mano. Puedes combinar varios dedos.
+- Teléfono horizontal. Desliza el control izquierdo desde el centro para girar. Mantén el pedal derecho para acelerar y el izquierdo para frenar y pasar a reversa. El botón violeta activa el freno de mano. Puedes combinar varios dedos.
 - Teclado. WASD o flechas, espacio para freno de mano, C para cámara, M para audio, R para reiniciar y 1 a 4 para ambientes.
-- Abre Ajustes para cambiar pintura, sensibilidad y ambiente. La mejor vuelta y las preferencias se guardan en el navegador cuando permite almacenamiento local.
+- Abre Ajustes para cambiar sensibilidad y ambiente. La mejor vuelta y las preferencias se guardan en el navegador cuando permite almacenamiento local.
 
 ## Créditos
 
