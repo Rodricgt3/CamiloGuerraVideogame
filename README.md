@@ -54,3 +54,9 @@ Modelos aportados con adaptaciones de escala, materiales y ruedas según las lic
 911 Turbo y Corvette C8 convertidos de FBX a GLB con materiales reconstruidos. Confirma los permisos de distribución de ambos y de Suzuka 2001 antes de publicar.
 
 El catálogo guarda los GLB en Cache Storage sobre HTTPS cuando hay espacio y el navegador permite la precarga. Para reemplazar modelos actualiza la versión de caché en precarga.js.
+
+- [2023 Ferrari SF90 XX Stradale](https://sketchfab.com/3d-models/2023-ferrari-sf90-xx-stradale-2c80c667232544649328cf3589921bcd) · Ddiaz Design (https://sketchfab.com/ddiaz-design) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) · adaptación de ruedas y materiales.
+
+- [koenigsegg jesko attack](https://sketchfab.com/3d-models/koenigsegg-jesko-attack-81f2ddc21a8a46ac8f3e811ee30c6805) · amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) · adaptación de ruedas y materiales.
+
+- [2018 | Apollo Intensa Emozione](https://sketchfab.com/3d-models/2018-apollo-intensa-emozione-03a9414deaea470b96e7af94414fef4e) · kevin (ケビン) (https://sketchfab.com/sohyalebret) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) · adaptación de ruedas y materiales.

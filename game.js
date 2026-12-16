@@ -4828,8 +4828,8 @@ function customize(m,id,info){
  if(info.locked)return;
  const part=id===info.paint?'paint':info.rims.includes(id)?'rim':info.trim.includes(id)?'trim':null;
  if(!part)return;
- const treatment=info.key==='porsche'?(part==='paint'?'body':'green'):info.key==='tesla'&&part==='rim'?'truck':'finish';
- const factor=info.key==='turbo'||info.key==='c8'||info.key==='revuelto';
+ const treatment=info.key==='porsche'?(part==='paint'?'body':'green'):['tesla','sf90'].includes(info.key)&&part==='rim'?'truck':'finish';
+ const factor=['sf90','jesko','apollo'].includes(info.key)||info.key==='turbo'||info.key==='c8'||info.key==='revuelto';
  m.customProgramCacheKey=()=>info.key+part+treatment+id;
  m.onBeforeCompile=shader=>{
  shader.uniforms.accent=accents[part];
@@ -4841,7 +4841,7 @@ function customize(m,id,info){
  float mask=smoothstep(.09,.43,(base.g-max(base.r,base.b))/max(base.g,.006));
  ${treatment==='green'?'diffuseColor.rgb=mix(base,accent*clamp(.18+base.g*1.6,.18,1.4),mask);':
  treatment==='body'?'float neutral=1.-smoothstep(.03,.24,(hi-min(base.r,min(base.g,base.b)))/max(.001,hi)); diffuseColor.rgb=mix(base,accent*base*1.52,neutral);':
- treatment==='truck'?'if(length(tirePos.yz)<.327)diffuseColor.rgb=accent*(.22+hi);':
+ treatment==='truck'?'if(length(tirePos.yz)<'+(info.key==='tesla'?'.302':'.277')+')diffuseColor.rgb=accent*(.84+.35*hi);':
  factor?'diffuseColor.rgb=accent*(.6+.4*hi);':
  'diffuseColor.rgb=accent*clamp(hi*1.3+'+(part==='trim'?'.09':'.0')+',0.,1.);'}
  }`)}
@@ -4882,7 +4882,16 @@ async function buildCar(buffer,keyName){
  let k=id+':'+corner;if(!sets.has(k))sets.set(k,{m,id,parts:[],corner});sets.get(k).parts.push(piece)}
  if(!rolling){add(g,'');return}
  g.computeBoundingBox();let c=g.boundingBox.getCenter(V());
- if(keyName==='tesla'){
+ if(keyName==='apollo'){
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+ const a=g.attributes.position,ids=[];
+ for(let k=0;k<(g.index?.count??a.count);k+=3){
+ const i=g.index?g.index.getX(k):k;
+ if(a.getX(i)*sx>0&&a.getZ(i)*sz>0)ids.push(i,g.index?g.index.getX(k+1):k+1,g.index?g.index.getX(k+2):k+2)
+ }
+ if(ids.length){const piece=g.clone();piece.setIndex(ids);add(piece,sx+'/'+sz)}
+ }
+ }else if(keyName==='tesla'){
  for(let sign of [-1,1]){
  let piece=g.clone(),indices=[],a=piece.attributes.position;
  for(let k=0;k<g.index.count;k+=3)if(Math.sign(a.getX(g.index.getX(k)))===sign)indices.push(g.index.getX(k),g.index.getX(k+1),g.index.getX(k+2));
@@ -4916,7 +4925,7 @@ async function buildCar(buffer,keyName){
  if(corner){
  let assembly=hubs.get(corner);
  if(!assembly){let hub=group(car),wheel=group(hub);assembly={hub,wheel};hubs.set(corner,assembly)}
- if(info.tires.includes(id)){if(keyName==="tesla"){geo.boundingBox.makeEmpty();for(let i of indices)geo.boundingBox.expandByPoint(V().fromBufferAttribute(geo.attributes.position,i))}const center=geo.boundingBox.getCenter(V());if(keyName==='tesla'){center.x=parseInt(corner)*.91;center.y=center.z<0?.53:.48}assembly.hub.position.copy(center);assembly.z=center.z;assembly.y=center.y;wheels.push(assembly)}
+ if(info.tires.includes(id)){if(keyName==="tesla"||keyName==="apollo"){geo.boundingBox.makeEmpty();for(let i of indices)geo.boundingBox.expandByPoint(V().fromBufferAttribute(geo.attributes.position,i))}const center=geo.boundingBox.getCenter(V());if(keyName==='tesla'){center.x=parseInt(corner)*.91;center.y=geo.boundingBox.min.y+.007+(center.z<0?.49:.48)}assembly.hub.position.copy(center);assembly.z=center.z;assembly.y=center.y;wheels.push(assembly)}
  const fixed=info.fixed?.includes(id);
  (fixed?assembly.hub:assembly.wheel).add(obj)}
  if(!info.locked&&[info.paint,info.glass,...info.rims,info.key==="porsche"?12:2].includes(id))finishes.add(m)}

@@ -1,5 +1,8 @@
 // Índices de materiales de los archivos originales. Valores de conducción ajustados para el juego.
 const lineup={
+ sf90:{brand:'Ferrari',name:'SF90 XX Stradale',country:'Italia',scale:100,paint:21,tires:[25],roll:[25],rims:[25],trim:[3,16],glass:23,tail:24,accel:9.8,grip:15,limit:89},
+ jesko:{brand:'Koenigsegg',name:'Jesko Attack',country:'Suecia',angle:0,paint:0,tires:[18],roll:[16,18],rims:[16],trim:[7],glass:14,tail:5,accel:9.9,grip:15.6,limit:100},
+ apollo:{brand:'Apollo',name:'Intensa Emozione',country:'Alemania',angle:Math.PI,paint:19,tires:[17],roll:[15,17],skip:[16],rims:[15],trim:[20,30],glass:24,tail:25,accel:9.4,grip:15.3,limit:90},
  porsche:{brand:'Porsche',name:'911 GT3 RS',country:'Alemania',file:'direct.glb',scale:100,paint:19,rims:[21],trim:[1,12,13,14,20],glass:17,tail:18,tires:[21],roll:[21],fixed:[22],accel:8.8,grip:14.4,limit:82},
  audi:{brand:'Audi',name:'RS 6 Avant GT',country:'Alemania',file:'audi.glb',paint:7,rims:[15,16],trim:[33,35],glass:9,tail:10,tires:[14],roll:[14,15,16,17,18],fixed:[19,20,21],accel:7.6,grip:13.8,limit:84},
  gt3r:{brand:'Porsche',name:'992 GT3 R',country:'Alemania',locked:true,scale:100,paint:25,tires:[3,7,11,15],roll:[1,2,3,5,6,7,8,10,11,13,14,15],skip:[0,4,9,12],tail:18,accel:9.2,grip:15.4,limit:80},

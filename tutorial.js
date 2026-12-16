@@ -47,12 +47,12 @@
       id: 'brake',
       desktop: {
         title: 'Freno y derrape',
-        desc: 'Frena o da reversa con S / ↓. Usa ESPACIO para freno de mano.',
+        desc: 'Curva cerrada: suelta W y pulsa S + A o S + D a la vez. Espacio activa el freno de mano.',
         keys: ['S', '↓', 'ESPACIO'],
       },
       touch: {
         title: 'Freno y derrape',
-        desc: 'Mantén FRENO / R para frenar o retroceder. El botón violeta activa el freno de mano.',
+        desc: 'Curva cerrada: suelta el gas, pulsa el freno y desliza ese dedo hacia el giro. Suelta al salir.',
         keys: ['FRENO / R', 'MANO'],
         spot: ['stop', 'drift'],
       },
