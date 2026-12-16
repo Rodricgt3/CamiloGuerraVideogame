@@ -1,0 +1,12 @@
+// Índices de materiales de los archivos originales. Valores de conducción ajustados para el juego.
+const lineup={
+ porsche:{brand:'Porsche',name:'911 GT3 RS',country:'Alemania',file:'direct.glb',scale:100,paint:19,rims:[21],trim:[1,12,13,14,20],glass:17,tail:18,tires:[21],roll:[21],fixed:[22],accel:8.8,grip:14.4,limit:82},
+ audi:{brand:'Audi',name:'RS 6 Avant GT',country:'Alemania',file:'audi.glb',paint:7,rims:[15,16],trim:[33,35],glass:9,tail:10,tires:[14],roll:[14,15,16,17,18],fixed:[19,20,21],accel:7.6,grip:13.8,limit:84},
+ gt3r:{brand:'Porsche',name:'992 GT3 R',country:'Alemania',locked:true,scale:100,paint:25,tires:[3,7,11,15],roll:[1,2,3,5,6,7,8,10,11,13,14,15],skip:[0,4,9,12],tail:18,accel:9.2,grip:15.4,limit:80},
+ rexy:{brand:'Porsche',name:'GT3 R · Rexy',country:'Alemania',locked:true,paint:2,roll:[5,6],tires:[6],accel:9.2,grip:15.4,limit:80},
+ turbo:{brand:'Porsche',name:'911 Turbo',country:'Alemania',angle:0,paint:7,roll:[18,19,20,26],tires:[26],rims:[19,20],trim:[23,28,32,34],glass:2,tail:15,accel:9,grip:14,limit:87},
+ c8:{brand:'Chevrolet',name:'Corvette C8',country:'Estados Unidos',angle:0,paint:9,roll:[38,39,40,41],tires:[38],rims:[41],trim:[24,26],glass:48,tail:18,accel:8.5,grip:14,limit:85},
+ tesla:{brand:'Tesla',name:'Cybertruck',country:'Estados Unidos',angle:-Math.PI/2,scale:.0181,paint:0,tires:[2],roll:[2],rims:[2],trim:[7],tail:6,glass:3,accel:7.3,grip:11,limit:58},
+ revuelto:{brand:'Lamborghini',name:'Revuelto',country:'Italia',scale:1.095,paint:26,tires:[19],roll:[19,22,23],fixed:[21],rims:[23],trim:[29,17],tail:6,glass:16,accel:9.7,grip:14.8,limit:95}
+};
+for(let [key,v] of Object.entries(lineup)){v.key=key;v.file??='models/'+key+'.glb'}

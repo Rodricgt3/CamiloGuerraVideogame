@@ -15,7 +15,7 @@ nav{position:absolute;left:4vw;bottom:6vh;font-size:10px;line-height:2}
 #msg{position:absolute;top:18%;width:100%;text-align:center;color:#dcff68}
 @media(max-width:640px){aside{zoom:.72}nav{max-width:180px}}
 </style>
-<div id="loading" role="status"><img src="icon-512.png" alt="Camilo Guerra Cars"><b>PEGASO</b><progress max="100" value="3"></progress><p>PREPARANDO EL GARAJE</p><a href="./juego.html" hidden>Volver a intentar</a></div><aside>
+<div id="loading" role="status"><img src="icon-512.png" alt="Camilo Guerra Cars"><b>CG CARS</b><progress max="100" value="3"></progress><p>PREPARANDO EL GARAJE</p><a href="./juego.html" hidden>Volver a intentar</a></div><aside>
 <div id="history"><small>CONTRARRELOJ</small>VUELTA <span id="lapNo">01</span><ol id="lapList"></ol></div>
 <div id="timing"><div>TIEMPO <span id="currentLap"></span></div><div>ÚLTIMA <span id="lastLap"></span></div><div>MEJOR <span id="bestLap"></span></div></div>
 <div id="dash"><div id="leds"><i></i></div><span id="kph"></span> <small>KM/H</small>
@@ -81,7 +81,7 @@ footer{right:50%;transform:translateX(50%);bottom:var(--low);width:154px;font-si
 <p>Desliza el volante o el freno para girar. Mantén el freno para dar reversa. El botón violeta activa el freno de mano.</p><button id="menuReturn">Menú principal</button><div id="stats"></div>
 </div><div id="rotate"><b>↻　Gira tu teléfono</b>Conduce en horizontal</div>
 
-<details><summary>Créditos del modelo</summary><a href="https://sketchfab.com/3d-models/2023-porsche-911-gt3-rs-27-carrera-tribute-992-f17a982d5d8a4d97baef4b00b51a4e9a">2023 Porsche 911 GT3 RS 2.7 Carrera Tribute 992</a> por Ddiaz Design. Adaptación de materiales, escala y ruedas bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Texturas y HDR de Poly Haven.</details>
+<details><summary>Créditos del modelo</summary><a href="https://sketchfab.com/3d-models/2023-porsche-911-gt3-rs-27-carrera-tribute-992-f17a982d5d8a4d97baef4b00b51a4e9a">2023 Porsche 911 GT3 RS 2.7 Carrera Tribute 992</a> por Ddiaz Design. Adaptación de materiales, escala y ruedas bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://sketchfab.com/3d-models/unpacked-exmods-audi-rs6gt-avant-59b8492b5cd24723b39787bcb13b6bc3">Audi RS 6 Avant GT</a> de MattDoesBlender. Adaptación de materiales y ruedas bajo CC BY-NC-SA 4.0. Texturas y HDR de Poly Haven.</details>
 <style>
 body.lobby :is(aside,#toolbar,#drive,#damage){display:none}
 #home{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#020611c9,transparent  50%);z-index:2}
@@ -107,9 +107,20 @@ body.lobby:has(#options:not([hidden])) #list{visibility:hidden}
 @media(max-height:430px){#options{padding:12px}#options h3{margin:0}#choices,#colors{margin:5px 0 8px}#options p{margin:3px}#list{gap:0}#options button{padding:6px}}
 </style>
 <div id="home"><div id="list"><img src="icon-512.png" alt="Camilo Guerra Cars">
-<button id="play" disabled><span>▶</span>Cargando…</button><button id="garage"><span>◈</span>Garaje</button><button id="records"><span>◷</span>Tiempos</button><button id="prefs"><span>⚙</span>Ajustes</button><a id="guide" href="./index.html?guia=1">Instalación y controles ↗</a></div>
+<button id="coleccion"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l3-6h12l3 6v7h-3v-2H6v2H3zM3 12h18M6 14h3m6 0h3"/></svg></span>Mis autos</button>
+<button id="pista"><span>⚑</span><div><small>CIRCUITO</small><b id="nombrePista"></b></div></button>
+<button id="play" disabled><span>▶</span>Cargando…</button><button id="garage"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 11V6l10-4 10 4v5M4 16l2-5h12l2 5v5h-3v-2H7v2H4zM7 16h2m6 0h2"/></svg></span>Garaje</button><button id="records"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6a8 8 0 1 0 .01 0M10 2h4M12 2v3M18 8l2-2M12 14l3-4"/></svg></span>Tiempos</button><button id="prefs"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M8 4h4v4H8zM13 10h4v4h-4zM7 16h4v4H7z"/></svg></span>Ajustes</button><a id="guide" href="./index.html?guia=1">Guía ↗</a></div>
 <div id="timecard">MEJOR VUELTA<strong id="record">--:--.---</strong></div>
 <div id="tag"><b>911 GT3 RS</b><small>PEGASO　/　TOLUCA, MX</small></div></div>
+<dialog id="catalogo" aria-label="Seleccionar auto">
+<header><button id="cerrar">‹ Volver</button><strong>MIS AUTOS</strong><b id="numero"></b></header>
+<div id="expositor"><img id="foto" alt=""><div id="identidad" aria-live="polite"><small id="marca"></small><strong id="modelo"></strong><span id="pais"></span><em id="edicion"></em></div>
+<section><small>RENDIMIENTO EN PISTA</small><div id="datos"></div></section></div>
+<div id="galeria"><button id="previo" aria-label="Anterior">‹</button><div id="fichas"></div><button id="siguiente" aria-label="Siguiente">›</button></div>
+<footer><span>Ficha de serie</span><button id="elegir"></button></footer></dialog>
+<dialog id="circuitos" aria-label="Circuitos"><form method="dialog"><button>‹ Volver</button> ELIGE CIRCUITO</form>
+<button data-track="pegaso">MDR Pegaso<small>Toluca · México</small></button>
+<button data-track="suzuka">Suzuka 2001<small>Suzuka · Japón</small></button></dialog>
 <style>
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 body>canvas{position:fixed;inset:0;width:100% !important;height:100% !important;z-index:0}
@@ -118,4 +129,4 @@ aside,#toolbar,#drive,#damage,details{z-index:1}
 #toolbar{z-index:2}
 #sens{width:46%}
 </style>
-<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><script src="taller.js"></script><script src="controls.js"></script><script src="three.js"></script><script src="game.js?v=5"></script></html>
+<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=8"><script src="taller.js?v=6"></script><script src="controls.js"></script><script src="coches.js"></script><script src="seleccion.js"></script><script src="three.js"></script><script src="game.js?v=8"></script></html>

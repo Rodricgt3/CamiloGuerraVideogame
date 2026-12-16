@@ -9,7 +9,7 @@ function garageUI({get,set,apply,close,focus}){
  function update(){
  let key=focus(),hex=get()[key],i=colors.findIndex(b=>b.dataset.color===hex);
  el('finishInfo').innerHTML='<small>'+titles[key].toUpperCase()+'</small><b>'+(names[i]||'Personalizado')+'</b><output></output>';
- el('finishInfo').lastChild.textContent=hex?hex.toUpperCase():'Carrera Tribute';
+ el('finishInfo').lastChild.textContent=hex?hex.toUpperCase():'Acabado original';
  el('compare').textContent=comparing?'Ver propuesta':'Ver anterior';
  el('compare').classList.toggle('active',comparing)}
  function preview(value){let current=comparing?draft:get();comparing=false;set({...current,[focus()]:value});update()}
