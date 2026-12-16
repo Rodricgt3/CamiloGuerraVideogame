@@ -1,4 +1,3 @@
-// El catálogo solo descarga las fotos. El GLB se pide al confirmar.
 function montarCatalogo(actual,elegir,cambiarPista,jp){
  const el=id=>document.getElementById(id);
  const dialog=el('catalogo'),rail=el('fichas'),keys=Object.keys(lineup);
@@ -6,7 +5,7 @@ function montarCatalogo(actual,elegir,cambiarPista,jp){
  function mostrar(n){
    index=(n+keys.length)%keys.length;
    const key=keys[index],v=lineup[key];
-   el('foto').src='autos/'+key+'.jpg';
+   el('foto').src='autos/'+key+'.jpg?v=9';
    el('marca').textContent=v.brand;
    el('modelo').textContent=v.name;
    el('pais').textContent=v.country;
@@ -56,7 +55,7 @@ function montarCatalogo(actual,elegir,cambiarPista,jp){
  el('pista').onclick=()=>el('circuitos').showModal();
  el('circuitos').onkeydown=e=>e.stopPropagation();
  for(const b of document.querySelectorAll('[data-track]')){
-   const same=(b.dataset.track==='suzuka')===jp;
+   const same=(b.dataset.track==='sierra')===jp;
    b.setAttribute('aria-pressed',same);
    b.onclick=()=>{el('circuitos').close();if(!same)cambiarPista(b.dataset.track)}
  }

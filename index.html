@@ -26,7 +26,7 @@ section{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;padding:42px 0}
 button{color:#b7c0c9;background:none;font:bold 14px Arial;min-height:44px;border:none;border-radius:8px;flex:1;cursor:pointer}
 button[aria-pressed=true]{background:#353c43;color:white}
 ol{list-style:none;padding:0;counter-reset:step}li{display:flex;gap:16px;margin:18px 0;color:#d1d6da}li:before{counter-increment:step;content:'0' counter(step);color:var(--lime);font:bold 13px monospace;margin-top:5px}li b{color:white}
-dl{margin:0}dl div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #ffffff1e}dd{margin:0;color:#bcc6cc;text-align:right;font-size:14px}dt{font-weight:650}article p{font-size:14px;margin:16px 0}
+dl{margin:0}dl div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff1e}dd{margin:0;color:#bcc6cc;text-align:right;font-size:13px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:center}dt{font-weight:650}kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:6px;background:linear-gradient(180deg,#263140,#151c26);border:1px solid #ffffff30;border-bottom:2px solid #090c11;color:var(--lime);font:700 11px/1 monospace;box-shadow:0 2px 6px #0006}article p{font-size:14px;margin:16px 0}
 footer{padding-block:22px 42px;border-top:1px solid #ffffff1a;color:#afb9bf;justify-content:space-between}
 @media(max-width:760px){section{display:block;padding:26px 0}article+article{margin-top:32px}header{height:70px;font-size:12px;gap:8px}header b{font-size:10px;letter-spacing:.8px}header img{width:46px}.hero{min-height:415px;padding:22px;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#090d12 15%,#090d12df 39%,transparent 66%),url(cover.jpg) 82% 0/auto 68% no-repeat}.actions{margin-top:20px;font-size:14px}.go{flex:1;text-align:center;padding:14px}h1{font-size:54px;margin:6px 0}small{font-size:10px}.hero>div{width:100%}footer{font-size:9px}}
 </style></head>
@@ -39,7 +39,7 @@ footer{padding-block:22px 42px;border-top:1px solid #ffffff1a;color:#afb9bf;just
 <ol id="steps" aria-live="polite"></ol><p>Al iniciar solo se descarga el coche seleccionado y la pista. Necesitas conexión a internet y un navegador con WebGL 2.</p></article>
 <article id="controls"><h2>Controles</h2><dl id="buttons"></dl><p id="note"></p></article>
 </section></main>
-<footer><span>CG CARS　/　PEGASO + SUZUKA</span><a href="juego.html">ENTRAR AL GARAJE ↗</a></footer>
+<footer><span>CG CARS　/　PEGASO + SIERRA</span><a href="juego.html">ENTRAR AL GARAJE ↗</a></footer>
 <script>
 const guide=[
 ['Instala en iPhone o iPad','Abre esta página en <b>Safari</b> y toca <b>Compartir</b>. Si no aparece, abre el menú de página.','Elige <b>Agregar a Inicio</b>. Si aparece la opción <b>Abrir como app web</b>, actívala.','Toca <b>Agregar</b>. Abre CG Cars desde Inicio y gira el teléfono en horizontal.'],
@@ -50,10 +50,10 @@ function show(i){
  devices.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
  document.querySelector('#title').textContent=guide[i][0];
  document.querySelector('#steps').innerHTML=guide[i].slice(1).map(t=>'<li><span>'+t+'</span></li>').join('');
- let actions=['Acelerar','Girar','Freno y reversa','Freno de mano','Cámara','Reiniciar','Ambiente'];
- let values=i===2?['W / ↑','A y D / ← →','S / ↓','Espacio','C','R','1 – 4']:['Pedal derecho','Desliza el volante','Mantén el pedal izquierdo','Botón violeta','Icono de cámara','Flecha circular','Ajustes'];
+ let actions=['Acelerar','Girar','Freno y reversa','Freno de mano','Cámara (Capó)','Reiniciar / Audio','Ambiente / Pausa'];
+ let values=i===2?['<kbd>W</kbd> <kbd>↑</kbd>','<kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd>','<kbd>S</kbd> <kbd>↓</kbd>','<kbd>ESPACIO</kbd>','<kbd>C</kbd>','<kbd>R</kbd> <kbd>M</kbd>','<kbd>1–4</kbd> <kbd>ESC</kbd>']:['Pedal derecho (GAS)','Desliza el volante','Mantén FRENO / R','Botón violeta (MANO)','Icono de cámara','↻ · Icono de audio','☰ Ajustes · ? Tutorial'];
  document.querySelector('#buttons').innerHTML=actions.map((t,k)=>'<div><dt>'+t+'</dt><dd>'+values[k]+'</dd></div>').join('');
- document.querySelector('#note').textContent=i===2?'Arrastra el ratón para mirar alrededor. Pulsa M para silenciar.':'Usa los dos pulgares. También puedes deslizar sobre el freno mientras lo mantienes pulsado. Ajusta la sensibilidad desde el menú.'}
+ document.querySelector('#note').textContent=i===2?'Arrastra el ratón para mirar alrededor del auto. Pulsa H para ocultar o mostrar los controles en pantalla. Al entrar por primera vez tendrás un tutorial interactivo en pista.':'Usa los dos pulgares. También puedes deslizar sobre el freno mientras lo mantienes pulsado. Ajusta la sensibilidad desde ☰ Ajustes y repite el tutorial con ?.'}
 devices.forEach((b,i)=>b.onclick=()=>show(i));
 show(/iPhone|iPod|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!/Android/i.test(navigator.userAgent)?0:/Android/i.test(navigator.userAgent)?1:2)
 </script></body></html>

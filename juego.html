@@ -24,8 +24,23 @@ nav{position:absolute;left:4vw;bottom:6vh;font-size:10px;line-height:2}
 <i><u id="pressure"></u></i><i><u id="power"></u></i></div><div id="engine"></div></div><section><b>PEGASO / MDR</b><small>TOLUCA · MX &nbsp; / &nbsp; GT3 RS</small></section>
 <article id="lap">VUELTA 01<strong>00:00.000</strong></article>
 <canvas id="map" width="360" height="320"></canvas>
-<nav>WASD / ↑↓←→ &nbsp; CONDUCIR<br>ESPACIO &nbsp; FRENO DE MANO &nbsp; · &nbsp; C &nbsp; CÁMARA<br>R &nbsp; REINICIAR &nbsp; · &nbsp; M &nbsp; AUDIO</nav>
-<footer><em id="gear">1</em><span id="speed">0</span> KM/H<div id="bar"><div id="fill"></div></div><span id="rpm"></span> RPM</footer><div id="msg">PULSA W O ↑ PARA SALIR · ARRASTRA PARA GIRAR</div></aside>
+<div id="controlsHud" aria-label="Controles de teclado">
+<div class="ctrl-head"><span>CONTROLES</span><button id="ctrlToggle" class="ctrl-toggle" type="button" title="Ocultar / mostrar (H)">H</button></div>
+<div class="ctrl-grid">
+<div class="ctrl-keys"><kbd data-k="W">W</kbd><kbd data-k="A">A</kbd><kbd data-k="S">S</kbd><kbd data-k="D">D</kbd></div><span class="ctrl-label">Conducir (o ↑↓←→)</span>
+<div class="ctrl-keys"><kbd data-k="SPACE">ESPACIO</kbd></div><span class="ctrl-label">Freno de mano / Drift</span>
+<div class="ctrl-keys"><kbd data-k="C">C</kbd><kbd data-k="R">R</kbd><kbd data-k="M">M</kbd></div><span class="ctrl-label">Cámara · Reiniciar · Audio</span>
+<div class="ctrl-keys"><kbd data-k="1-4">1–4</kbd><kbd data-k="ESC">ESC</kbd></div><span class="ctrl-label">Clima · Pausa / Ajustes</span>
+</div>
+</div>
+<footer><em id="gear">1</em><span id="speed">0</span> KM/H<div id="bar"><div id="fill"></div></div><span id="rpm"></span> RPM</footer><div id="msg">PULSA W O ↑ PARA SALIR</div></aside>
+<div id="tutorial" hidden role="region" aria-live="polite" aria-label="Tutorial de conducción">
+<div class="tut-head"><div class="tut-badge">ENTRENAMIENTO <span id="tutStepNum">01 / 04</span></div><button id="tutSkip" class="tut-skip" type="button">Saltar</button></div>
+<h4 id="tutTitle" class="tut-title"></h4>
+<p id="tutDesc" class="tut-desc"></p>
+<div id="tutKeys" class="tut-keys"></div>
+<div class="tut-progress"><div class="tut-bar"><div id="tutFill" class="tut-fill"></div></div><div id="tutDots" class="tut-dots"></div></div>
+</div>
 <style>
 #modes{position:absolute;top:5vh;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1425ce;border-radius:9px;padding:4px;color:white;letter-spacing:1px;font-size:10px}
 button{border:0;background:none;color:#fff;font:bold 11px Arial;cursor:pointer;padding:11px;border-radius:6px}button.active{background:#d1ff52;color:#101524}label{padding:0 8px;cursor:pointer}input{accent-color:#caff42;vertical-align:middle}
@@ -73,12 +88,12 @@ footer{right:50%;transform:translateX(50%);bottom:var(--low);width:154px;font-si
 <div id="damage"></div>
 <div id="drive"><div id="stick"><span>‹</span><i id="knob" aria-label="Dirección"><svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .01 0M3 10h18M5 11l5 4 2 6 2-6 5-4M11 12h2"/></svg></i><span>›</span></div>
 <button id="stop">FRENO<br> / R</button><button id="drift" aria-label="Freno de mano">MANO<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 .01 0 M12 8v5m0 3v.3M3 5q-5 7 0 14M21 5q5 7 0 14"/></svg></button><button id="throttle">GAS</button></div>
-<button id="fullNote" hidden></button><div id="toolbar"><button id="full" aria-label="Pantalla completa">Pantalla completa<svg class="raceIcon" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button><button id="setup" aria-label="Ajustes">☰　Ajustes<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M8 4h4v4H8zM13 10h4v4h-4zM7 16h4v4H7z"/></svg></button><button id="cam" aria-label="Cámara">Cámara<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h12v12H3z M15 10l6-4v12l-6-4"/></svg></button><button id="restart" aria-label="Reiniciar">↻<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8 M4 4v6h6"/></svg></button><button id="audioBtn" aria-label="Audio">Audio<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button></div>
+<button id="fullNote" hidden></button><div id="toolbar"><button id="full" aria-label="Pantalla completa">Pantalla completa<svg class="raceIcon" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button><button id="setup" aria-label="Ajustes">☰　Ajustes<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M8 4h4v4H8zM13 10h4v4h-4zM7 16h4v4H7z"/></svg></button><button id="cam" aria-label="Cámara">Cámara<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h12v12H3z M15 10l6-4v12l-6-4"/></svg></button><button id="restart" aria-label="Reiniciar">↻<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8 M4 4v6h6"/></svg></button><button id="audioBtn" aria-label="Audio">Audio<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><button id="tutBtn" aria-label="Tutorial" title="Repetir tutorial">?<svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2-2.3 3.7m0 3h.01"/></svg></button></div>
 <div id="options" hidden><button id="done">Volver</button><h3>PEGASO　/　GT3 RS</h3>
 <span>Ambiente</span><div id="choices"><button>Bosque</button><button>Festival</button><button>Otoño</button><button>Circuito</button></div>
 <div id="shopName"><img alt="" src="icon-180.png">Taller GT3 RS</div><button id="compare"></button><button id="closeStudio" aria-label="Cancelar cambios">×</button><div id="finishInfo"></div><div id="parts"><button data-part="paint"><svg viewBox="0 0 58 34"><path d="M3 22l4-7 11-2 9-7h11l8 8 9 4v7h-6M37 25H19M8 25H3v-3"/><circle cx="13" cy="24" r="5"/><circle cx="43" cy="24" r="5"/></svg>Carrocería</button><button data-part="rim"><svg viewBox="0 0 58 34"><circle cx="29" cy="17" r="15"/><circle cx="29" cy="17" r="11"/><circle cx="29" cy="17" r="2"/><path d="M29 6v11l10-3m-10 3l6 9m-6-9l-6 9m6-9l-10-3"/></svg>Rines</button><button data-part="trim"><svg viewBox="0 0 58 34"><path d="M18 3h7l1 6h-8zM17 13h9l4 9h14l2 5H21l-4-14ZM23 31h19M34 16l7-8m-4 4l7 6"/></svg>Interior</button></div><span id="paintTitle">Pintura</span><div id="colors"><button data-color="">Original</button><button aria-label="Blanco" data-color="#f9faff"></button><button aria-label="Cobre" data-color="#c07942"></button><button aria-label="Azul" data-color="#176bde"></button><button aria-label="Grafito" data-color="#363c48"></button><button aria-label="Amarillo" data-color="#ffbd0e"></button><button aria-label="Verde" data-color="#009672"></button><label>Otro<input aria-label="Color personalizado" type="color" id="custom" value="#42d2ef"></label></div>
 <label>Sensibilidad　<input id="sens" type="range" min="55" max="145" value="100"> <output id="pct">100%</output></label>
-<p>Desliza el volante o el freno para girar. Mantén el freno para dar reversa. El botón violeta activa el freno de mano.</p><button id="menuReturn">Menú principal</button><div id="stats"></div>
+<div id="ctrlRef" class="ctrl-ref"></div><div class="opts-actions"><button id="replayTut" type="button">Repetir tutorial</button><button id="menuReturn">Menú principal</button></div><div id="stats"></div>
 </div><div id="rotate"><b>↻　Gira tu teléfono</b>Conduce en horizontal</div>
 
 <details><summary>Créditos del modelo</summary><a href="https://sketchfab.com/3d-models/2023-porsche-911-gt3-rs-27-carrera-tribute-992-f17a982d5d8a4d97baef4b00b51a4e9a">2023 Porsche 911 GT3 RS 2.7 Carrera Tribute 992</a> por Ddiaz Design. Adaptación de materiales, escala y ruedas bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://sketchfab.com/3d-models/unpacked-exmods-audi-rs6gt-avant-59b8492b5cd24723b39787bcb13b6bc3">Audi RS 6 Avant GT</a> de MattDoesBlender. Adaptación de materiales y ruedas bajo CC BY-NC-SA 4.0. Texturas y HDR de Poly Haven.</details>
@@ -117,10 +132,10 @@ body.lobby:has(#options:not([hidden])) #list{visibility:hidden}
 <div id="expositor"><img id="foto" alt=""><div id="identidad" aria-live="polite"><small id="marca"></small><strong id="modelo"></strong><span id="pais"></span><em id="edicion"></em></div>
 <section><small>RENDIMIENTO EN PISTA</small><div id="datos"></div></section></div>
 <div id="galeria"><button id="previo" aria-label="Anterior">‹</button><div id="fichas"></div><button id="siguiente" aria-label="Siguiente">›</button></div>
-<footer><span>Ficha de serie</span><button id="elegir"></button></footer></dialog>
+<footer><span id="descargas">Preparando colección</span><button id="elegir"></button></footer></dialog>
 <dialog id="circuitos" aria-label="Circuitos"><form method="dialog"><button>‹ Volver</button> ELIGE CIRCUITO</form>
 <button data-track="pegaso">MDR Pegaso<small>Toluca · México</small></button>
-<button data-track="suzuka">Suzuka 2001<small>Suzuka · Japón</small></button></dialog>
+<button data-track="sierra">Sierra<small>México</small></button></dialog>
 <style>
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 body>canvas{position:fixed;inset:0;width:100% !important;height:100% !important;z-index:0}
@@ -129,4 +144,4 @@ aside,#toolbar,#drive,#damage,details{z-index:1}
 #toolbar{z-index:2}
 #sens{width:46%}
 </style>
-<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=8"><script src="taller.js?v=6"></script><script src="controls.js"></script><script src="coches.js"></script><script src="seleccion.js"></script><script src="three.js"></script><script src="game.js?v=8"></script></html>
+<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=9"><link rel="stylesheet" href="tutorial.css?v=1"><script src="taller.js?v=6"></script><script src="controls.js"></script><script src="coches.js"></script><script src="precarga.js"></script><script src="seleccion.js?v=9"></script><script src="tutorial.js?v=1"></script><script src="three.js"></script><script src="game.js?v=9"></script></html>

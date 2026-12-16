@@ -91,3 +91,5 @@ dialog{letter-spacing:normal}
 #catalogo #fichas button{touch-action:none}
 @media(orientation:portrait){#catalogo #expositor>div,#catalogo #expositor section{width:45%}}
 @media(orientation:landscape){#catalogo[open]{width:min(91vw,182dvh);font-size:min(1.5vw,2.85dvh)}}
+
+#fichas .local span:before{content:"● ";color:#69ffb3}

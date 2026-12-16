@@ -32,18 +32,18 @@ aside #map{top:3px;left:calc(var(--left) + 89px);width:clamp(84px,25dvh,142px);f
 #toolbar #restart,#drive #drift{position:fixed;left:calc(var(--left) + var(--pedal) + 12px);border:2px solid #ffffffac;border-radius:50%;box-shadow:0 1px 4px #0005,inset 0 0 8px #fff3}
 #toolbar #restart{bottom:calc(var(--low) + clamp(53px,14dvh,74px));background:var(--glass)}
 #drive #drift{bottom:var(--low);right:auto;background:#5834d4b8;border-color:#bbacff;box-shadow:0 0 12px #6249ff}
-#drive #throttle,#drive #stop{color:white;font-size:0;background:#eeeefa61;border:1px solid #fff9;box-shadow:inset 0 2px 6px #fff6,0 1px 4px #0004;backdrop-filter:blur(4px);border-radius:14px;padding:8px}
-#drive #throttle{right:var(--right);width:clamp(58px,8vw,96px);height:clamp(86px,24dvh,140px)}
-#drive #stop{left:var(--left);width:var(--pedal);height:clamp(53px,16dvh,86px)}
-#stop:after,#throttle:after{content:'';display:block;position:absolute;inset:13%;background:#23293183;border-radius:7px;mask:repeating-linear-gradient(90deg,black 0 11%,transparent 11% 17.8%)}
+#drive #throttle,#drive #stop{color:white;font-size:10px;font-weight:900;letter-spacing:1.4px;display:flex;align-items:flex-end;justify-content:center;padding:8px 8px 10px;text-shadow:0 1px 3px #000b;background:linear-gradient(180deg,rgba(24,35,52,.78),rgba(11,17,27,.88));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 4px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(8px);border-radius:16px;transition:transform .08s,background .12s,border-color .12s}
+#drive #throttle{right:var(--right);width:clamp(64px,9vw,104px);height:clamp(92px,26dvh,148px);border-bottom:3px solid #cbff39;color:#dcff78}
+#drive #stop{left:var(--left);width:var(--pedal);height:clamp(56px,17dvh,90px);border-bottom:3px solid #ff6b57;color:#ffd0c8}
+#stop:after,#throttle:after{content:'';display:block;position:absolute;inset:12% 14% 26%;background:rgba(255,255,255,.16);border-radius:7px;mask:repeating-linear-gradient(90deg,black 0 11%,transparent 11% 17.8%);pointer-events:none}
 #throttle:after{mask:repeating-linear-gradient(black 0 11%,transparent 11% 17.8%)}
-#drive #throttle.down{background:#44ee84b3}#drive #stop.down{background:#ff5e52bc}
-#drive #stick{bottom:calc(var(--low) + clamp(53px,16dvh,86px) + 6px);height:clamp(45px,12dvh,66px);width:var(--pedal);border:none;background:linear-gradient(90deg,#0003,#10152073,#0003)}
-#stick span{padding:5px;font-size:26px;text-shadow:0 1px 2px black}
-#stick #knob{width:42px;height:42px;margin-left:-21px;background:#1724357a;border:1px solid #fffa;color:white;font-size:0;box-shadow:0 1px 4px #0005}
-#knob svg{width:80%;height:80%}
+#drive #throttle.down{background:linear-gradient(180deg,rgba(164,255,71,.78),rgba(56,214,108,.86));color:#0d1a0b;border-color:#ebff9e;transform:scale(.96);box-shadow:0 0 22px rgba(203,255,57,.55)}#drive #stop.down{background:linear-gradient(180deg,rgba(255,107,87,.82),rgba(218,45,38,.88));color:#fff;border-color:#ffb4a8;transform:scale(.96);box-shadow:0 0 20px rgba(255,94,82,.55)}
+#drive #stick{bottom:calc(var(--low) + clamp(56px,17dvh,90px) + 8px);height:clamp(48px,13dvh,68px);width:var(--pedal);border:1px solid rgba(255,255,255,.22);background:linear-gradient(90deg,rgba(9,16,28,.8),rgba(19,31,50,.72),rgba(9,16,28,.8));backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#stick span{padding:7px;font-size:22px;color:rgba(255,255,255,.65);text-shadow:0 1px 2px black}
+#stick #knob{width:46px;height:46px;margin-left:-23px;background:linear-gradient(145deg,#253852,#131e2e);border:1.5px solid rgba(255,255,255,.65);color:#fff;font-size:0;box-shadow:0 4px 12px rgba(0,0,0,.55);transition:background .12s,border-color .12s}
+#knob svg{width:76%;height:76%}
 #msg{top:16%;font-size:10px;letter-spacing:.6px;max-width:46%;left:27%;line-height:1.5;color:white}
-#toolbar button:active,#stick.steering #knob{background:#298affaa}
+#toolbar button:active,#stick.steering #knob{background:#298affdd;border-color:#82d8ff;box-shadow:0 0 16px rgba(59,230,255,.6)}
 #toolbar #audioBtn.muted{opacity:.5}
 body:has(#options:not([hidden])) #drive,body:has(#options:not([hidden])) #toolbar{visibility:hidden}
 @media(max-height:355px){#dash{top:102px}#timing{top:46px}#engine{display:none}#history li:nth-child(n+5){display:none}}
@@ -54,7 +54,8 @@ body:has(#options:not([hidden])) #drive,body:has(#options:not([hidden])) #toolba
 #toolbar button,#drive #drift{display:flex;align-items:center;justify-content:center}
 #toolbar{top:max(3px,env(safe-area-inset-top))}
 #toolbar #full{order:0}
-#drive #throttle,#drive #stop,#drive #drift{line-height:0}
+#drive #throttle,#drive #stop{line-height:1}
+#drive #drift{line-height:0}
 #drive #stop br{display:none}
 #history{top:max(9px,env(safe-area-inset-top))}
 #msg{top:24%}

@@ -42,7 +42,7 @@ El pedal derecho acelera. El izquierdo frena y permite retroceder. Desliza el vo
 
 ## Mis autos y circuitos
 
-Desliza las fichas o usa las flechas y confirma la selección. Las barras representan ajustes del juego. Los dos GT3 R conservan su acabado. Cambiar de circuito reinicia la vuelta. Suzuka usa una línea de conducción y límites aproximados. Los cuatro ambientes están en Ajustes.
+Desliza las fichas o usa las flechas y confirma la selección. Las barras representan ajustes del juego. Los dos GT3 R conservan su acabado. Cambiar de circuito reinicia la vuelta. Sierra comparte la física de Pegaso y reutiliza dos texturas de tribuna de Suzuka. Los cuatro ambientes están en Ajustes.
 
 Modelos aportados con adaptaciones de escala, materiales y ruedas según las licencias indicadas en sus metadatos.
 
@@ -52,3 +52,5 @@ Modelos aportados con adaptaciones de escala, materiales y ruedas según las lic
 - [Free Lamborghini Revuelto](https://sketchfab.com/3d-models/free-lamborghini-revuelto-cf52245eb68f48daa909c7ad2a8deaa3) de ALIEEEN (https://sketchfab.com/ALIEEEN) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
 
 911 Turbo y Corvette C8 convertidos de FBX a GLB con materiales reconstruidos. Confirma los permisos de distribución de ambos y de Suzuka 2001 antes de publicar.
+
+El catálogo guarda los GLB en Cache Storage sobre HTTPS cuando hay espacio y el navegador permite la precarga. Para reemplazar modelos actualiza la versión de caché en precarga.js.
