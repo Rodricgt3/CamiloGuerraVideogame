@@ -5387,16 +5387,16 @@ function setNpcCount(n){
 // Perfil por metro. Se calcula al formar la parrilla, nunca según la posición en carrera.
 const curvature=pts.slice(0,N).map((_,i)=>tang[(i+N-4)%N].angleTo(tang[(i+4)%N])/8);
 function matchPace(r,level,slot){
- const margin=1-slot*.005;
- r.power=spec.accel*[.92,1.00,1.04][level]*margin;
- const grip=spec.grip*[1.02,1.22,1.38][level]*margin;
- const limit=spec.limit*[.92,1.00,1.04][level];
+ const margin=1-slot*.004;
+ r.power=spec.accel*[.95,1.04,1.10][level]*margin;
+ const grip=spec.grip*[1.22,1.48,1.76][level]*margin;
+ const limit=spec.limit*[.94,1.00,1.03][level];
  const speeds=r.pace??=new Float32Array(N);
  for(let i=0;i<N;i++)speeds[i]=Math.min(limit,Math.sqrt(grip/Math.max(.001,curvature[i])));
  // Dos recorridos para propagar frenadas y aceleraciones a través de la meta.
  for(let j=2*N-1;j>=0;j--){
   const i=j%N;
-  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[9.5,12,14.5][level]))
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[11,14,17.5][level]))
  }
  for(let j=0;j<2*N;j++){
   const i=j%N,v=speeds[(i+N-1)%N];
@@ -5405,9 +5405,9 @@ function matchPace(r,level,slot){
  const best=Number(carLaps[trackId+':'+active]);
  let seconds=0;
  for(const speed of speeds)seconds+=1/speed;
- const goal=best*[1.08,.99,.95][level]/margin;
- r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.65,1.15):1;
- r.reaction=[.35,.18,.08][level]+slot*.025
+ const goal=best*[1.06,.99,.94][level]/margin;
+ r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.80,1.35):1;
+ r.reaction=[.28,.12,.05][level]+slot*.02
 }
 function npcAccel(r,speed,mult=1){
  return r.power*mult*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
@@ -5459,31 +5459,33 @@ function advanceNPC(r,dt,clock){
  if(clock<r.reaction)return;
  const boosting=r.boost>0;
  if(boosting)r.boost=Math.max(0,r.boost-dt);
- let target=r.pace[i]*r.factor*(boosting?1.22:1);
+ let target=r.pace[i]*r.factor*(boosting?1.24:1);
+ if(boosting)target=clamp(Math.max(target,r.speed+18),0,spec.limit*1.22);
  // Errores humanos poco frecuentes en Experto, más notorios en Fácil/Normal
- if(!r.errAt)r.errAt=clock+([8,20,36][gridLevel]||20)+Math.random()*12;
+ if(!r.errAt)r.errAt=clock+([10,24,42][gridLevel]||24)+Math.random()*14;
  if(clock>=r.errAt){
-  r.errEnd=clock+.75;r.errAt=clock+([9,22,38][gridLevel]||22)+Math.random()*14;
-  r.targetLane=clamp(r.lane+(Math.random()>.5?3.6:-3.6),-8.2,8.2);
+  r.errEnd=clock+.65;r.errAt=clock+([11,26,45][gridLevel]||26)+Math.random()*16;
+  r.targetLane=clamp(r.lane+(Math.random()>.5?3.4:-3.4),-8.2,8.2);
  }
- if(r.errEnd&&clock<r.errEnd)target*=.94;
+ if(r.errEnd&&clock<r.errEnd)target*=.95;
  // Rebase inteligente y choques físicos reales entre NPCs
  for(const other of rivals){
   if(other===r||other.finish)continue;
   const gap=other.distance-r.distance,lat=other.lane-r.lane;
-  if(gap>0&&gap<14&&Math.abs(lat)<2.6){
-   r.targetLane=other.lane>=0?clamp(other.lane-3.4,-6.5,6.5):clamp(other.lane+3.4,-6.5,6.5);
-   if(gap<5.5)target=Math.min(target,Math.max(0,other.speed-2));
+  if(gap>0&&gap<12&&Math.abs(lat)<2.2){
+   r.targetLane=other.lane>=0?clamp(other.lane-3.6,-6.8,6.8):clamp(other.lane+3.6,-6.8,6.8);
+   if(gap<4&&Math.abs(lat)<1.6)target=Math.min(target,Math.max(0,other.speed-1.5));
   }
   if(Math.abs(gap)<3.6&&Math.abs(lat)<1.85){
    const push=lat>=0?-1:1;
    r.lane=clamp(r.lane+push*1.2,-8,8);other.lane=clamp(other.lane-push*1.2,-8,8);
-   if(gap>0){other.speed=Math.min(spec.limit,other.speed+Math.max(0,r.speed-other.speed)*.45);r.speed*=.86}
+   if(gap>0){other.speed=Math.min(spec.limit*1.1,other.speed+Math.max(0,r.speed-other.speed)*.45);r.speed*=.88}
    if((x-r.wx)**2+(z-r.wz)**2<3600)for(let k=0;k<4;k++)debris.push({p:V(r.wx,.45,r.wz),v:V((rand()-.5)*6,2+rand()*3,(rand()-.5)*6),life:.25});
   }
  }
- const accelMult=boosting?1.65:1;
- r.speed+=clamp(target-r.speed,-12*dt,Math.max(0,npcAccel(r,r.speed,accelMult))*dt);
+ const accelMult=boosting?1.85:1.25;
+ const maxUp=boosting?Math.max(12,npcAccel(r,r.speed,1.85))*dt:Math.max(4,npcAccel(r,r.speed,accelMult))*dt;
+ r.speed+=clamp(target-r.speed,(boosting?-4:-15)*dt,maxUp);
  r.lane=mix(r.lane,r.targetLane,1-Math.exp(-dt*1.75));
  r.distance+=r.speed*dt;
  r.s=(r.distance+N)%N;
@@ -5884,8 +5886,8 @@ function launchNotice(name){
 function holdGrid(dt){
  if(launchHold)rpm=mix(rpm,8250+620*Math.sin(performance.now()*.055),dt*24);
  if(!npcCharging&&raceClock>=nextLaunch){
-  const r=rivals.find(r=>!r.finish&&raceClock>=r.launchAt&&r.speed>4&&
-   r.pace[(Math.floor(r.s)+12)%N]*r.factor>r.speed+.5);
+  const r=rivals.find(r=>!r.finish&&raceClock>=r.launchAt&&r.speed>6&&
+   r.pace[(Math.floor(r.s)+8)%N]>18);
   if(!r){nextLaunch=raceClock+.35;return}
   npcCharging=r;r.launchAt=Infinity;chargeRemaining=1+Math.random()*2.5;r.revNext=0;
   showBoost(r);npcLaunchSound(r,'rev')
@@ -6002,12 +6004,14 @@ function crash(px,pz,nx,nz,hit){
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*shock*.4*(1-i/d.length)**5;
  let source=audio.createBufferSource();source.buffer=buf;source.connect(audio.destination);source.start()}}
 function effects(dt){
- if(!shock&&!debris.length&&!sparks.count&&cool<=0)return;cool-=dt;shock*=Math.exp(-dt*7);if(shock<.0001)shock=0;$('damage').style.opacity=shock*.8;
- camera.position.y+=shock*.14*Math.sin(performance.now()*.1);camera.rotateZ(shock*.032*Math.cos(performance.now()*.071));
- debris=debris.filter(d=>(d.life-=dt)>0).slice(-84);
- sparks.count=debris.length;
- debris.forEach(({p,v,life},i)=>{v.y-=dt*12;p.addScaledVector(v,dt);if(p.y<.04){p.y=.04;v.y=Math.abs(v.y)*.38}
- dummy.position.copy(p);dummy.lookAt(p.clone().add(v));dummy.scale.set(.014,.014,Math.min(.22,life)*.9);dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix)});sparks.instanceMatrix.needsUpdate=true;
+ if(shock||debris.length||sparks.count||cool>0){
+  cool-=dt;shock*=Math.exp(-dt*7);if(shock<.0001)shock=0;$('damage').style.opacity=shock*.8;
+  camera.position.y+=shock*.14*Math.sin(performance.now()*.1);camera.rotateZ(shock*.032*Math.cos(performance.now()*.071));
+  debris=debris.filter(d=>(d.life-=dt)>0).slice(-84);
+  sparks.count=debris.length;
+  debris.forEach(({p,v,life},i)=>{v.y-=dt*12;p.addScaledVector(v,dt);if(p.y<.04){p.y=.04;v.y=Math.abs(v.y)*.38}
+  dummy.position.copy(p);dummy.lookAt(p.clone().add(v));dummy.scale.set(.014,.014,Math.min(.22,life)*.9);dummy.updateMatrix();sparks.setMatrixAt(i,dummy.matrix)});sparks.instanceMatrix.needsUpdate=true;
+ }
  if(flameT>0||launchHold||launchTimer>0||(gameMode==='npc'&&rivals.some(r=>r.boost>0&&r.mesh.visible))){
   flameT=Math.max(0,flameT-dt);
   const myOn=flameT>0||launchHold||launchTimer>0,sn=Math.sin(yaw),cs=Math.cos(yaw),rz=spec.length*.48;
@@ -6015,8 +6019,8 @@ function effects(dt){
   if(myOn){
    const nF=launchTimer>0?6:4;
    for(let i=0;i<nF&&fi<16;i++,fi++){
-    const sideX=(i%2?1:-1)*.42,len=(launchTimer>0?.48:.24)+rand()*(launchTimer>0?.75:.45);
-    dummy.position.set(x-sn*rz+cs*sideX,.32+rand()*.06,z+cs*rz+sn*sideX);
+    const sideX=(i%2?1:-1)*.42,len=(launchTimer>0?.55:.28)+rand()*(launchTimer>0?.85:.45),brz=spec.length*.50+len*.4;
+    dummy.position.set(x-sn*brz+cs*sideX,.34+rand()*.06,z+cs*brz+sn*sideX);
     dummy.rotation.set(0,-yaw,0);dummy.scale.set(.15,.14,len);dummy.updateMatrix();flames.setMatrixAt(fi,dummy.matrix);
    }
   }
@@ -6026,8 +6030,9 @@ function effects(dt){
     const rsn=Math.sin(r.wyaw),rcs=Math.cos(r.wyaw),rrz=(lineup[r.key]?.length||4.5)*.48;
     for(const sX of [-.42,.42]){
      if(fi>=16)break;
-     dummy.position.set(r.wx-rsn*rrz+rcs*sX,.32,r.wz+rcs*rrz+rsn*sX);
-     dummy.rotation.set(0,-r.wyaw,0);dummy.scale.set(.14,.13,.45+rand()*.65);dummy.updateMatrix();flames.setMatrixAt(fi++,dummy.matrix);
+     const len=.55+rand()*.75,brz=rrz+len*.4;
+     dummy.position.set(r.wx-rsn*brz+rcs*sX,.34,r.wz+rcs*brz+rsn*sX);
+     dummy.rotation.set(0,-r.wyaw,0);dummy.scale.set(.14,.13,len);dummy.updateMatrix();flames.setMatrixAt(fi++,dummy.matrix);
     }
    }
   }
