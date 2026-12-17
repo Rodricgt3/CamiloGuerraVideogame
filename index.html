@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <title>RODRICGT3 Videogame · Pegaso</title>
 <script>
-if(!location.search&&(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches))location.replace('./juego.html');
+if(!location.search&&(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches))location.replace('./juego.html');
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0c0f;color:#f6f8f9;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--lime:#caff43}
@@ -62,7 +62,7 @@ const guide=[
 const isIOS=/iPhone|iPod|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!/Android/i.test(navigator.userAgent);
 const isAndroid=/Android/i.test(navigator.userAgent);
 const isMobile=isIOS||isAndroid;
-const isStandalone=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const isStandalone=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches;
 const playLink=document.getElementById('playLink');
 const installBox=document.getElementById('installBox');
 const installAction=document.getElementById('installAction');
