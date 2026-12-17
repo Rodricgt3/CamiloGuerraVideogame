@@ -5,7 +5,7 @@ function montarCatalogo(actual,elegir,cambiarPista,jp){
  function mostrar(n){
    index=(n+keys.length)%keys.length;
    const key=keys[index],v=lineup[key];
-   el('foto').src='autos/'+key+'.jpg?v=13';
+   el('foto').src='autos/'+key+'.jpg?v=15';
    el('marca').textContent=v.brand;
    el('modelo').textContent=v.name;
    el('pais').textContent=v.country;

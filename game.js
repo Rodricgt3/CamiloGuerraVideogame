@@ -4932,9 +4932,31 @@ async function buildCar(buffer,keyName){
  }
  customize(m,id,info);if(keyName==="tesla"&&m.transmission){m.transmission=0;m.transparent=true;m.opacity=.4;m.depthWrite=false}
  if(id===info.paint)paint=m;if(!info.locked&&id===info.paint){m.clearcoat=1;m.clearcoatRoughness=.065;m.metalness=.35;m.roughness=.17;m.specularIntensity=1}
+ if(keyName==='turbo'){
+ if(id===21){
+  m.transparent=true;m.opacity=.16;m.depthWrite=false;m.side=T.FrontSide;
+  m.color.setHex(0x8caabc);m.roughness=.085;m.metalness=.16;finishes.add(m)
+ }
+ if([8,29,30].includes(id)){m.color.setHex(0x26303a);m.roughness=.29;m.metalness=.62;finishes.add(m)}
+ if(id===17){m.roughness=.17;m.metalness=.88;finishes.add(m)}
+ }
  if(id===info.glass){m.transmission=0;m.transparent=true;m.opacity=.36;m.depthWrite=false;m.color.setHex(0x264051);m.side=T.FrontSide}
  if(id===info.tail)tail=m;if(id===info.tail&&(audi||keyName==="porsche")){m.transmission=0;m.opacity=.86;m.color.setHex(0x730302)}
  let obj=mesh(body,geo,m,0,0,0,!m.transparent);obj.receiveShadow=!m.transparent;
+ if(keyName==='turbo'&&id===21){
+ // Ajusta cada módulo al cristal curvo del faro.
+ const led=new T.MeshBasicMaterial({color:new T.Color(3.2,3.8,4.4)}),lens=new T.SphereGeometry(1,12,8);
+ const normal=V(0,.78,-.63).normalize();
+ for(const sign of [-1,1])for(const dx of [-.063,.063])for(const h of [-.068,.068]){
+ const origin=V(sign*(.699+dx),.721+h*.63,-1.739+h*.78+dx*.34).addScaledVector(normal,.45);
+ const hit=new T.Raycaster(origin,normal.clone().negate(),0,.7).intersectObject(obj,false)[0];
+ if(!hit)continue;
+ const bulb=mesh(body,lens,led);
+ bulb.position.copy(hit.point).addScaledVector(normal,-.008);
+ bulb.quaternion.setFromUnitVectors(V(0,0,1),normal);
+ bulb.scale.set(.026,.014,.012)
+ }
+ }
  if(corner){
  let assembly=hubs.get(corner);
  if(!assembly){let hub=group(car),wheel=group(hub);assembly={hub,wheel};hubs.set(corner,assembly)}
