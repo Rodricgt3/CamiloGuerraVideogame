@@ -15,17 +15,36 @@ const flota=(()=>{
    if(hit){ready.add(file);status();if(bg)return;try{return await hit.arrayBuffer()}catch{await cache.delete(file)}}
   }
   if(bg&&!cache)return;
-  if(job?.file===file){await job.done.catch(()=>{});return load(file,bg)}
+  if(job?.file===file){job.visible=!bg;return job.done}
   if(!bg)job?.controller.abort();
   const controller=new AbortController();
   const done=(async()=>{
    const r=await fetch(file,{signal:controller.signal,priority:bg?'low':'high'});
    if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error(file);
-   if(!cache)return r.arrayBuffer();const buffer=bg?null:r.clone().arrayBuffer();
-   if(cache)try{await cache.put(file,r);ready.add(file);status()}catch{}
+   const total=Number(r.headers.get('content-length'));
+   let buffer;
+   if(!r.body)buffer=await r.arrayBuffer();
+   else{
+    const reader=r.body.getReader(),chunks=[];
+    let size=0,last=-200;
+    while(true){
+     const {done,value}=await reader.read();
+     if(done)break;
+     chunks.push(value);size+=value.length;
+     if(job?.visible&&performance.now()-last>120){
+      last=performance.now();
+      stage(12+Math.min(1,size/(total||Infinity))*32,'DESCARGANDO · '+(size/1048576).toFixed(1)+(total?' / '+(total/1048576).toFixed(1):'')+' MB')
+     }
+    }
+    buffer=await new Blob(chunks).arrayBuffer()
+   }
+   if(cache){
+    const save=cache.put(file,new Response(buffer,{headers:{'Content-Type':'model/gltf-binary'}})).then(()=>{ready.add(file);status()}).catch(()=>{});
+    if(bg)await save
+   }
    return buffer
   })();
-  job={file,controller,done};
+  job={file,controller,done,visible:!bg};
   try{return await done}finally{if(job?.done===done)job=null}
  }
  async function get(file){foreground++;try{return await load(file)}finally{foreground--}}

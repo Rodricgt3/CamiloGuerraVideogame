@@ -93,3 +93,9 @@ dialog{letter-spacing:normal}
 @media(orientation:landscape){#catalogo[open]{width:min(91vw,182dvh);font-size:min(1.5vw,2.85dvh)}}
 
 #fichas .local span:before{content:"● ";color:#69ffb3}
+
+#loading:not(.fade){transition:none}
+#loading:not(.fade) progress{animation:pulsoCarga .85s ease-in-out infinite alternate}
+@keyframes pulsoCarga{to{filter:brightness(1.45);box-shadow:0 0 15px #bbff5577}}
+button:enabled:active,#home #list button:enabled:active{filter:brightness(1.55);box-shadow:inset 0 0 0 2px #fff}
+@media(prefers-reduced-motion:reduce){#loading progress{animation:none!important}}

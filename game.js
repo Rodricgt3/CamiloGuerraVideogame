@@ -4828,13 +4828,14 @@ function customize(m,id,info){
  if(info.locked)return;
  const part=id===info.paint?'paint':info.rims.includes(id)?'rim':info.trim.includes(id)?'trim':null;
  if(!part)return;
+ const cabin=info.key==="sf90"&&part==="trim";
  const treatment=info.key==='porsche'?(part==='paint'?'body':'green'):['tesla','sf90'].includes(info.key)&&part==='rim'?'truck':'finish';
  const factor=['sf90','jesko','apollo'].includes(info.key)||info.key==='turbo'||info.key==='c8'||info.key==='revuelto';
  m.customProgramCacheKey=()=>info.key+part+treatment+id;
  m.onBeforeCompile=shader=>{
  shader.uniforms.accent=accents[part];
- if(treatment==='truck')shader.vertexShader='varying vec3 tirePos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntirePos=position;');
- shader.fragmentShader=(treatment==='truck'?'varying vec3 tirePos;\n':'')+'uniform vec3 accent;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ if(cabin||treatment==='truck')shader.vertexShader='varying vec3 tirePos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntirePos=position;');
+ shader.fragmentShader=(cabin||treatment==='truck'?'varying vec3 tirePos;\n':'')+'uniform vec3 accent;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  if(accent.r>=0.){
  vec3 base=diffuseColor.rgb;
  float hi=max(base.r,max(base.g,base.b));
@@ -4842,7 +4843,8 @@ function customize(m,id,info){
  ${treatment==='green'?'diffuseColor.rgb=mix(base,accent*clamp(.18+base.g*1.6,.18,1.4),mask);':
  treatment==='body'?'float neutral=1.-smoothstep(.03,.24,(hi-min(base.r,min(base.g,base.b)))/max(.001,hi)); diffuseColor.rgb=mix(base,accent*base*1.52,neutral);':
  treatment==='truck'?'if(length(tirePos.yz)<'+(info.key==='tesla'?'.302':'.277')+')diffuseColor.rgb=accent*(.84+.35*hi);':
- factor?'diffuseColor.rgb=accent*(.6+.4*hi);':
+ cabin?'if(abs(tirePos.x)<.65 && tirePos.z>-.78 && tirePos.z<.77 && tirePos.y<1.08)diffuseColor.rgb=accent*(.38+.62*hi);':
+ factor?'diffuseColor.rgb=accent*(.25+.75*hi);':
  'diffuseColor.rgb=accent*clamp(hi*1.3+'+(part==='trim'?'.09':'.0')+',0.,1.);'}
  }`)}
 }
@@ -4914,8 +4916,19 @@ async function buildCar(buffer,keyName){
  parts.length=0;geo.setIndex(new T.BufferAttribute(indices,1));geo.computeBoundingBox();
  if(!info.locked&&id===info.paint&&!m.isMeshPhysicalMaterial){let upgraded=new T.MeshPhysicalMaterial();T.MeshStandardMaterial.prototype.copy.call(upgraded,m);m=upgraded}
  if(keyName==='gt3r'&&!m.map){
- if(id===info.paint){m.color.setHex(0xcfd3da);m.metalness=.45;m.roughness=.21}
- else if(/EXT_RIM|EXT_RADIATOR|EXT_Mechanics|EXT_EXALTS/.test(m.name)){m.color.setHex(0x444950);m.metalness=.72}
+ if(id===info.paint){m.color.setHex(0x0965b4);m.metalness=.48;m.roughness=.23;
+ m.customProgramCacheKey=()=>'gt3r-club';
+ m.onBeforeCompile=shader=>{
+ const varying='varying vec3 panel;\n';
+ shader.vertexShader=varying+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanel=position;');
+ shader.fragmentShader=varying+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float lane=abs(panel.x-.32);
+ if(lane<.075 || abs(lane-.1)<.009)diffuseColor.rgb=vec3(.88,.95,1.);
+ if(panel.y<.18)diffuseColor.rgb=vec3(.013,.018,.025);
+ if(abs(panel.x)>.82 && panel.y>.21 && panel.y<.25)diffuseColor.rgb=vec3(.95,.5,.015);`)
+ }}
+ else if(/CALIPER/.test(m.name))m.color.setHex(0xffb800);
+ else if(/EXT_RIM|EXT_RADIATOR|EXT_Mechanics|EXT_EXALTS|INT_|CHASSIS|STEER|SPARCO/.test(m.name)){m.color.setHex(0x444950);m.metalness=.72}
  }
  customize(m,id,info);if(keyName==="tesla"&&m.transmission){m.transmission=0;m.transparent=true;m.opacity=.4;m.depthWrite=false}
  if(id===info.paint)paint=m;if(!info.locked&&id===info.paint){m.clearcoat=1;m.clearcoatRoughness=.065;m.metalness=.35;m.roughness=.17;m.specularIntensity=1}
@@ -4957,7 +4970,8 @@ function installVehicle(model,next){
 async function switchCar(next){
  if(!ready||!lobby||paused||active===next)return;
  if(started&&!confirm('Cambiar de coche reinicia la vuelta actual. ¿Continuar?'))return;
- ready=false;const load=$('loading');load.classList.remove('fade');stage(10,'CARGANDO VEHÍCULO');
+ ready=false;const load=$('loading');load.classList.remove('fade');stage(10,'CARGANDO '+lineup[next].name.toUpperCase());
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  try{
  const model=await buildCar(await get(lineup[next].file),next);
  installVehicle(model,next);storeSetting('cgVehicle',active);
