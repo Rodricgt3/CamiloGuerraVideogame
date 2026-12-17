@@ -1,4 +1,4 @@
-const CORE = 'rodricgt3-core-v2';
+const CORE = 'rodricgt3-core-v3';
 const AUTO_CACHE = 'cg-autos-1';
 const ASSETS = [
  './',
@@ -99,7 +99,7 @@ self.addEventListener('fetch', event => {
  if (url.origin !== self.location.origin) return;
 
  const isGlb = url.pathname.endsWith('.glb') && url.pathname.includes('/models/');
- if (req.mode === 'navigate') {
+ if (req.mode === 'navigate' || /\.(html|js|css|webmanifest)$/i.test(url.pathname)) {
   event.respondWith(
    fetch(req).then(res => {
     if (res && res.ok) {
@@ -107,7 +107,7 @@ self.addEventListener('fetch', event => {
      event.waitUntil(caches.open(CORE).then(c => c.put(req, copy)).catch(() => {}));
     }
     return res;
-   }).catch(() => caches.match(req, { ignoreSearch: true }).then(h => h || caches.match('./juego.html', { ignoreSearch: true })))
+   }).catch(() => caches.match(req, { ignoreSearch: true }).then(h => h || (req.mode === 'navigate' ? caches.match('./juego.html', { ignoreSearch: true }) : undefined)))
   );
   return;
  }
