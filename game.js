@@ -5010,6 +5010,7 @@ async function buildCar(buffer,keyName,npc=false){
  if(indices.length){piece.setIndex(indices);add(piece,sign+'/'+Math.sign(c.z))}}
  }else add(g,(keyName==='sterrato'&&id===0&&/caliper/i.test(o.name+(o.parent?.name||''))?'fix:':'')+Math.sign(c.x)+'/'+Math.sign(c.z))
  });
+ root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
  // Solo se copia cada atributo una vez al búfer definitivo.
  for(let {m,id,parts,corner} of sets.values()){
  let geo=new T.BufferGeometry(),count=parts.reduce((a,g)=>a+g.attributes.position.count,0);
@@ -5023,8 +5024,10 @@ async function buildCar(buffer,keyName,npc=false){
  geo.setAttribute(name,new T.BufferAttribute(buf,size))}
  let indices=new (count>65535?Uint32Array:Uint16Array)(parts.reduce((a,g)=>a+(g.index?.count??g.attributes.position.count),0)),base=0,pos=0;
  for(let g of parts){let n=g.attributes.position.count;for(let i=0;i<(g.index?.count??n);i++)indices[pos++]=base+(g.index?g.index.getX(i):i);base+=n}
+ for(const g of parts)g.dispose();
  parts.length=0;geo.setIndex(new T.BufferAttribute(indices,1));geo.computeBoundingBox();
- if(!info.locked&&id===info.paint&&!m.isMeshPhysicalMaterial){let upgraded=new T.MeshPhysicalMaterial();T.MeshStandardMaterial.prototype.copy.call(upgraded,m);m=upgraded}
+ if(npc&&mobileGPU){for(const k of ['normalMap','roughnessMap','metalnessMap','aoMap']){m[k]?.dispose?.();m[k]=null}}
+ if((!npc||!mobileGPU)&&!info.locked&&id===info.paint&&!m.isMeshPhysicalMaterial){let upgraded=new T.MeshPhysicalMaterial();T.MeshStandardMaterial.prototype.copy.call(upgraded,m);m=upgraded}
  if(keyName==='gt3r'&&!m.map){
  if(id===info.paint){m.color.setHex(0x0965b4);m.metalness=.48;m.roughness=.23;
  m.customProgramCacheKey=()=>'gt3r-club';
@@ -5056,7 +5059,7 @@ async function buildCar(buffer,keyName,npc=false){
  if(id===info.tail&&(audi||keyName==="porsche")){m.transmission=0;m.opacity=.86;m.color.setHex(0x730302)}
  if(id===info.paint)wearShader(m,npc?npc.marks:scars);
  const exterior=id===info.paint||id===info.glass||id===info.tail;
- let obj=mesh(body,geo,m,0,0,0,id===info.paint);
+ let obj=mesh(body,geo,m,0,0,0,(!npc||!mobileGPU)&&id===info.paint);
  obj.receiveShadow=!m.transparent;
  if(!exterior)obj.layers.set(1)
  if(npc&&id===info.paint){m.envMapIntensity=1.15;m.roughness=.24}
@@ -5627,7 +5630,7 @@ function prepareModels(pool){
  gridLoad=gridLoad.then(()=>loadGrid(pending.filter(({r,key})=>r.key===key&&!r.real)))
 }
 function anticipateGrid(){
- if(!lobby||!ready||entering||navigator.connection?.saveData)return;
+ if(mobileGPU||!lobby||!ready||entering||navigator.connection?.saveData)return;
  if(upcomingGrid&&upcomingGrid.length===npcCount&&!upcomingGrid.includes(active))return;
  if(upcomingGrid&&upcomingGrid.length===npcCount){
   const spare=Object.keys(lineup).filter(k=>!upcomingGrid.includes(k));
@@ -5667,7 +5670,7 @@ async function loadGrid(pending){
    }
   }
  }
- await Promise.all([worker(),worker()])
+ await (mobileGPU?worker():Promise.all([worker(),worker()]))
 }
 function spawnRivals(){
  endFilm();gridLevel=Number(difficulty.value)||0;
