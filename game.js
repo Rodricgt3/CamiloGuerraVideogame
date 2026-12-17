@@ -5668,10 +5668,10 @@ function spawnRivals(){
  try{sessionStorage.lastGrid=JSON.stringify(pool.slice(0,npcCount))}catch{}
  const hue=Math.random();
  grid.forEach((r,i)=>{
-  r.distance=-(3+i*2.5);r.finish=null;r.s=N+r.distance;r.lane=r.targetLane=i%2?2.8:-2.8;
+  r.distance=-(3+i*3);r.finish=null;r.s=N+r.distance;r.lane=r.targetLane=i%2?2.8:-2.8;
   r.rank=r.prevRank=i+1;
   if(r.player){
-   r.key=active;r.name=lineup[active].name;idx=r.s;
+   r.key=active;r.name=lineup[active].name;idx=Math.floor(r.s)%N;
    x=pts[idx].x+side[idx].x*r.lane;z=pts[idx].z+side[idx].z*r.lane;
    yaw=camYaw=Math.atan2(tang[idx].x,-tang[idx].z);return
   }
