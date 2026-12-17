@@ -1,5 +1,5 @@
 (async function(){
-stage(12,'DESCARGANDO EL MODELO Y EL CIELO');async function get(url){if(url.endsWith(".glb"))return flota.get(url);const res=await fetch(url);if(!res.ok)throw Error(url);return res.arrayBuffer()}
+stage(12,'DESCARGANDO EL MODELO Y EL CIELO');async function get(url){if(url.split("?")[0].endsWith(".glb"))return flota.get(url);const res=await fetch(url);if(!res.ok)throw Error(url);return res.arrayBuffer()}
 let active='porsche',audi=false;
 try{const saved=localStorage.getItem('cgVehicle');if(Object.hasOwn(lineup,saved))active=saved}catch{}
 let spec=lineup[active];
@@ -5531,6 +5531,77 @@ function gridFrame(dt){
  if(phase==='running'&&raceClock>1&&$('signal').textContent)$('signal').textContent='';
  if(phase==='running')board()
 }
+let upcomingGrid=null;
+function drawGrid(){
+ const pool=Object.keys(lineup).filter(k=>k!==active);
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ let prior=rivals.map(r=>r.key);
+ try{prior=JSON.parse(sessionStorage.lastGrid||'null')||prior}catch{}
+ if(pool.length>3&&pool.slice(0,3).every(k=>prior.includes(k))) [pool[2],pool[3]]=[pool[3],pool[2]];
+ // Conservar las instancias ya montadas sin alterar los tres modelos sorteados.
+ const chosen=pool.slice(0,3);
+ for(const [i,r] of rivals.entries()){
+  const j=chosen.indexOf(r.key);
+  if(j>=0&&r.real)[chosen[i],chosen[j]]=[chosen[j],chosen[i]]
+ }
+ return chosen
+}
+function prepareModels(pool){
+ const pending=[];
+ rivals.forEach((r,i)=>{
+  const key=pool[i];
+  if(!r.colors)r.colors={paint:{value:V()},rim:{value:V()},trim:{value:V()}};
+  if(r.key===key&&r.real)return;
+  if(r.real)releaseVehicle(r.real);
+  r.real=null;r.key=key;r.name=lineup[key].name;r.wheels=[];r.mesh.visible=false;
+  pending.push({r,key})
+ });
+ // Si se pulsa Correr durante la precarga, terminar el mismo lote antes de completar faltantes.
+ gridLoad=gridLoad.then(()=>loadGrid(pending.filter(({r,key})=>r.key===key&&!r.real)))
+}
+function anticipateGrid(){
+ if(!lobby||!ready||entering||navigator.connection?.saveData)return;
+ if(upcomingGrid&&!upcomingGrid.includes(active))return;
+ if(upcomingGrid){
+  const spare=Object.keys(lineup).filter(k=>!upcomingGrid.includes(k));
+  upcomingGrid[upcomingGrid.indexOf(active)]=spare[Math.floor(Math.random()*spare.length)]
+ }else upcomingGrid=drawGrid();
+ prepareModels(upcomingGrid)
+}
+function gridNeeded(r,key){
+ return r.key===key&&!r.real&&(gameMode==='npc'||(lobby&&upcomingGrid?.includes(key)))
+}
+async function loadGrid(pending){
+ // Dos lecturas como máximo. El montaje se serializa para limitar la memoria móvil.
+ let assembly=Promise.resolve();
+ const report=(label)=>{if(entering&&gameMode==="npc")stage(38+rivals.filter(r=>r.real).length*18,label)};
+ async function worker(){
+  while(pending.length){
+   const {r,key}=pending.shift();
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     if(!gridNeeded(r,key))break;
+     report((attempt?'REINTENTANDO · ':'CARGANDO · ')+r.name);
+     const buf=await flota.get(lineup[key].file,(n,total)=>report(r.name+' · '+(n/1048576).toFixed(1)+(total?' / '+(total/1048576).toFixed(1):'')+' MB'));
+     const task=assembly.then(async()=>{
+      if(!gridNeeded(r,key))return;
+      report('MONTANDO '+(rivals.filter(v=>v.real).length+1)+'/3 · '+r.name);
+      if(lobby&&!entering&&window.requestIdleCallback)await new Promise(resolve=>requestIdleCallback(()=>resolve(),{timeout:350}));
+      else await uiTick();
+      if(!gridNeeded(r,key))return;
+      const model=await buildCar(buf,key,r);
+      if(!gridNeeded(r,key)){releaseVehicle(model.car);return}
+      for(const mat of model.finishes)mat.envMap=probe.texture;
+      r.real=model.car;r.wheels=model.wheels;r.mesh.add(r.real);r.mesh.visible=gameMode==="npc"
+     });
+     assembly=task.catch(()=>{});
+     await task;break
+    }catch(err){console.warn('Parrilla',key,err)}
+   }
+  }
+ }
+ await Promise.all([worker(),worker()])
+}
 function spawnRivals(){
  endFilm();gridLevel=Number(difficulty.value)||0;
  $('skillGP').hidden=gameMode!=='npc';
@@ -5540,11 +5611,9 @@ function spawnRivals(){
  for(const r of rivals)r.mesh.visible=enabled;
  if(!enabled){showPhase('');return}
  showPhase('intro');gridClock=raceClock=0;orderKey='';
- const pool=Object.keys(lineup).filter(k=>k!==active);
- for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
- let prior=rivals.map(r=>r.key);
- try{prior=JSON.parse(sessionStorage.lastGrid||'null')||prior}catch{}
- if(pool.length>3&&pool.slice(0,3).every(k=>prior.includes(k))) [pool[2],pool[3]]=[pool[3],pool[2]];
+ const pool=upcomingGrid||drawGrid();
+ upcomingGrid=null;
+ prepareModels(pool);
  try{sessionStorage.lastGrid=JSON.stringify(pool.slice(0,3))}catch{}
  const hue=Math.random();
  grid.forEach((r,i)=>{
@@ -5561,24 +5630,6 @@ function spawnRivals(){
   if(!r.colors)r.colors={paint:{value:V()},rim:{value:V()},trim:{value:V()}};
   ['paint','rim','trim'].forEach((k,j)=>r.colors[k].value.fromArray(new T.Color(scheme[j]).toArray()));
   for(const m of r.marks)m.w=0;
-  const rk=pool[i];r.name=lineup[rk].name;
-  if(r.key!==rk||!r.real){
-   r.key=rk;if(r.real){releaseVehicle(r.real);r.real=null}r.wheels=[];
-   r.mesh.visible=false;
-   gridLoad=gridLoad.then(async()=>{
-    if(r.key!==rk||r.real||gameMode!=='npc')return;
-    try{
-     const file=lineup[rk].file;
-     const res=(window.caches&&await caches.match(file))||await fetch(file);
-     if(!res.ok||r.key!==rk)return;
-     const model=await buildCar(await res.arrayBuffer(),rk,r);
-     if(r.key!==rk||r.real){releaseVehicle(model.car);return}
-     r.real=model.car;r.wheels=model.wheels;r.mesh.add(r.real);r.mesh.visible=gameMode==='npc';
-     for(const mat of model.finishes)mat.envMap=probe.texture;
-     if(gameMode==='npc')updateRivals(0)
-    }catch(err){console.warn('Parrilla',rk,err)}
-   })
-  }
  });
  updateRivals(0);board()
 }
@@ -6114,6 +6165,7 @@ const modePanel=$('modePanel'),forecast=$('forecast');
 forecast.innerHTML=$('horarios').innerHTML;
 let draft;
 function syncSetup(){
+ if(draft.game==='npc')anticipateGrid();
  for(const b of modePanel.querySelectorAll('[data-track]'))b.setAttribute('aria-pressed',b.dataset.track===draft.track);
  for(const b of modePanel.querySelectorAll('[data-pick]')){
   const on=b.dataset.pick===draft.game;
@@ -6146,6 +6198,7 @@ for(const b of modePanel.querySelectorAll('[data-track]'))b.onclick=()=>{
 for(const b of modePanel.querySelectorAll('[data-pick]'))b.onclick=()=>{draft.game=b.dataset.pick;syncSetup()};
 modePanel.onkeydown=e=>e.stopPropagation();
 $('closeModes').onclick=()=>modePanel.close();
+
 $('launchRace').onclick=()=>{
  modePanel.close();
  difficulty.value=$('quickLevel').value;
@@ -6154,9 +6207,11 @@ $('launchRace').onclick=()=>{
   entering=true;window.showLoading?.('CARGANDO CIRCUITO',20);
   const url=new URL(location.href);url.searchParams.set('pista',draft.track);
   url.searchParams.set('salida',[draft.game,draft.env,draft.sky,difficulty.value].join('-'));
+  if(draft.game==='npc'&&upcomingGrid)url.searchParams.set('rivales',upcomingGrid.join(','));
   location.replace(url);return
  }
  if(mode!==draft.env||timeMode!==draft.sky)weather(draft.env,draft.sky);
+ if(draft.game!=='npc')upcomingGrid=null;
  gameMode=draft.game;restartSession()
 };
 function exitRace(){
@@ -6239,6 +6294,7 @@ function records(){
  $('stats').innerHTML='<h3>MEJOR VUELTA</h3><strong>'+t+'</strong><p>Con '+spec.name+': '+(myCar?stamp(myCar):'--:--.---')+' · Sesión: '+(isFinite(best)?stamp(best):'--:--.---')+'</p>'+(entries?'<div class="car-records">'+entries+'</div>':'')}
 records();
 function home(){
+ setTimeout(()=>{if(!new URLSearchParams(location.search).has('salida'))anticipateGrid()},100);
  invalidateView();saveDrift();
  options(false);lobby=true;audio?.suspend();$('home').hidden=false;document.body.classList.add('lobby');records();$('play').innerHTML='<span>▶</span>'+'Correr';progress=1;window.cgTutorial?.onLobby()}
 let tipTimer;
@@ -6283,17 +6339,15 @@ async function go(){if(entering||workshop.editing())return;if(ready&&touchUI())e
  if(!ready)return;
  if(!started){
   entering=true;introT=0;
-  if(window.showLoading){showLoading('PREPARANDO '+trackName.toUpperCase(),35);await uiTick();stage(75,'CALIBRANDO REFLEJOS');await uiTick()}
+  if(window.showLoading){showLoading('PREPARANDO '+trackName.toUpperCase(),35);await uiTick();if(gameMode!=='npc')stage(75,'CALIBRANDO REFLEJOS');await uiTick()}
  }
  if(!started&&gameMode==='npc'){
-  stage(80,'PREPARANDO PARRILLA');await gridLoad;
-  if(rivals.some(r=>!r.real)){
-   stage(88,'REINTENTANDO MODELOS');reset();await gridLoad
-  }
+  await gridLoad;
   if(rivals.some(r=>!r.real)){
    stage(0,'No se pudo cargar la parrilla. Revisa la conexión.');
    await new Promise(resolve=>setTimeout(resolve,2000));window.hideLoading?.();entering=false;exitRace();return
   }
+  stage(94,'ILUMINANDO PARRILLA');await uiTick();
   updateRivals(0);prewarmRace();await uiTick()
  }
  entering=false;options(false);enableAudio();lobby=false;$('home').hidden=true;document.body.classList.remove('lobby');scene.add(car);finishMap(probe.texture);
@@ -6409,6 +6463,11 @@ setTimeout(flota.start,1200);
 stage(100,'LISTO');
 const arrival=new URL(location.href),start=arrival.searchParams.get('salida');
 if(start){
+ const picks=arrival.searchParams.get('rivales')?.split(',');
+ if(start.startsWith('npc-')&&picks?.length===3&&new Set(picks).size===3&&picks.every(k=>k!==active&&Object.hasOwn(lineup,k))){
+  upcomingGrid=picks;prepareModels(picks)
+ }
+ arrival.searchParams.delete('rivales');
  arrival.searchParams.delete('salida');history.replaceState(null,'',arrival);
  const [m,i,t,d]=start.split('-');
  if(Object.hasOwn(modeLabels,m)&&/^[0-3]$/.test(i)&&/^[0-4]$/.test(t)&&/^[0-2]$/.test(d)){

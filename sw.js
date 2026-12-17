@@ -1,4 +1,4 @@
-const CORE = 'rodricgt3-core-v8';
+const CORE = 'rodricgt3-core-v10';
 const AUTO_CACHE = 'cg-autos-1';
 const ASSETS = [
  './',
