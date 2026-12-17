@@ -434,6 +434,16 @@ aside footer em#gear {
   margin-top: 0 !important;
 }
 
+#choices {
+  flex-wrap: wrap;
+}
+
+#choices button {
+  min-width: 72px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
 #replayTut {
   background: rgba(59, 230, 255, 0.16) !important;
   border: 1px solid rgba(59, 230, 255, 0.45);

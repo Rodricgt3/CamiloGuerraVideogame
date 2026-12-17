@@ -4707,7 +4707,7 @@ function photo(src,n,linear=false){
  let t=new T.TextureLoader().load(src);
  if(!linear)t.colorSpace=T.SRGBColorSpace;
  t.anisotropy=12;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(n,n);return t}
-scene.add(new T.HemisphereLight(0xf4faff,0xbda88d,.62));
+const hemi=new T.HemisphereLight(0xf4faff,0xbda88d,.62);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffefda,3.3);scene.add(sun,sun.target);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:160});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.018;
 const dark=mat(0x101217),steel=mat(0x929da6,.58),white=mat(0xf4f4ec),red=mat(0xd72023),lime=mat(0xbfff19);
@@ -4735,6 +4735,18 @@ for(let s of [-1,1]){
  for(let i=0;i<N;i+=4){let p=pts[i].clone().addScaledVector(side[i],s*10);box(scene,dark,p.x,.45,p.z,.13,.9,.13)}
 }
 }
+const polePos=[],lampHead=new T.MeshBasicMaterial({color:0x333c48});
+for(let i=6;i<N;i+=26){
+ const p=pts[i],s=side[i],base=p.clone().addScaledVector(s,11);
+ const arm=p.clone().addScaledVector(s,9.95);
+ box(scene,steel,base.x,3.1,base.z,.16,6.2,.16,true);
+ const bar=box(scene,steel,(base.x+arm.x)/2,6.12,(base.z+arm.z)/2,1.5,.11,.11);
+ bar.lookAt(arm.x,6.12,arm.z);bar.rotateY(pi/2);
+ const head=box(scene,lampHead,arm.x,6.04,arm.z,.65,.09,.38);
+ head.lookAt(p.x,6.04,p.z);
+ polePos.push({x:arm.x,z:arm.z});
+}
+const trackLamps=Array.from({length:5},()=>{const l=new T.PointLight(0xffe7bd,0,46,1.6);l.position.y=5.7;scene.add(l);return l});
 function nearest(x,z){let best=Infinity,id=0;for(let i=0;i<N;i++){let d=(x-pts[i].x)**2+(z-pts[i].z)**2;if(d<best){best=d;id=i}}return id}
 // Marcas de frenada y caucho en la línea de carrera
 let rubber=mat(0xffffff);rubber.transparent=true;rubber.depthWrite=false;
@@ -4893,6 +4905,16 @@ async function buildCar(buffer,keyName){
  }
  if(ids.length){const piece=g.clone();piece.setIndex(ids);add(piece,sx+'/'+sz)}
  }
+ }else if(keyName==='turbo'&&id===20){
+  const a=g.attributes.position,bodyIds=[],wheelIds=[];
+  for(let k=0;k<(g.index?.count??a.count);k+=3){
+   const i0=g.index?g.index.getX(k):k,i1=g.index?g.index.getX(k+1):k+1,i2=g.index?g.index.getX(k+2):k+2;
+   const cx=(a.getX(i0)+a.getX(i1)+a.getX(i2))/3,cy=(a.getY(i0)+a.getY(i1)+a.getY(i2))/3,cz=(a.getZ(i0)+a.getZ(i1)+a.getZ(i2))/3;
+   const isWheel=Math.abs(cx)>.6&&cy<.68&&(cz<-.88||cz>.8&&cz<1.62);
+   (isWheel?wheelIds:bodyIds).push(i0,i1,i2)
+  }
+  if(bodyIds.length){const piece=g.clone();piece.setIndex(bodyIds);add(piece,'')}
+  if(wheelIds.length){const piece=g.clone();piece.setIndex(wheelIds);add(piece,Math.sign(c.x)+'/'+Math.sign(c.z))}
  }else if(keyName==='tesla'){
  for(let sign of [-1,1]){
  let piece=g.clone(),indices=[],a=piece.attributes.position;
@@ -5277,16 +5299,58 @@ for(let i=0;i<19;i++){
  mesh(g,new T.LatheGeometry([[.9,-7],[2,-5],[4.6,-2],[5,1],[4.4,3.5],[3,5],[0,5.8]].map(p=>new T.Vector2(...p)),32),m);
  box(g,dark,0,-8,0,1.6,1.5,1.6)}
 let mode=0,lightDir=V(),autumn=trees.map(()=>treeTexture(true)),green=trees.map(t=>t.map);
+const precipCount=750,precipPos=new Float32Array(precipCount*3),precipGeo=new T.BufferGeometry();
+for(let i=0;i<precipCount;i++){precipPos[i*3]=(rand()-.5)*44;precipPos[i*3+1]=rand()*16;precipPos[i*3+2]=(rand()-.5)*44}
+precipGeo.setAttribute('position',new T.BufferAttribute(precipPos,3));
+const precipMat=new T.PointsMaterial({color:0xd8ecff,size:.14,transparent:true,opacity:.68,depthWrite:false});
+const precip=new T.Points(precipGeo,precipMat);precip.frustumCulled=false;precip.visible=false;scene.add(precip);
+function weatherFX(dt){
+ if(mode===2||mode===3||mode===4){
+  const power=mode===2?34:mode===3?22:18;
+  const near=polePos.map((p,i)=>({p,d:(p.x-x)**2+(p.z-z)**2})).sort((a,b)=>a.d-b.d);
+  for(let k=0;k<trackLamps.length;k++){
+   const target=near[k]?.p;
+   if(target){trackLamps[k].position.set(target.x,5.7,target.z);trackLamps[k].intensity=power}
+   else trackLamps[k].intensity=0
+  }
+ }else for(const l of trackLamps)l.intensity=0;
+ if(mode!==3&&mode!==4){precip.visible=false;return}
+ precip.visible=true;
+ const snow=mode===4,fall=snow?3.4:24,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
+ const tNow=performance.now()*.002;
+ for(let i=0;i<precipCount;i++){
+  let ix=i*3,px=precipPos[ix],py=precipPos[ix+1],pz=precipPos[ix+2];
+  py-=fall*dt;
+  if(snow){px+=Math.sin(tNow+i)*.9*dt;pz+=Math.cos(tNow*.8+i)*.7*dt}
+  if(py<0)py=15.5+rand()*1.5;
+  if(px-cx>22)px-=44;else if(px-cx<-22)px+=44;
+  if(pz-cz>22)pz-=44;else if(pz-cz<-22)pz+=44;
+  precipPos[ix]=px;precipPos[ix+1]=py;precipPos[ix+2]=pz;
+ }
+ precipGeo.attributes.position.needsUpdate=true;
+}
 function weather(i){
- mode=i;let [fog,density,light,power,skyPower,w,dir]=[
- [0xd3e2ed,.0068,0xffedd6,1.86,1.22,1,[-36,29,-50]],
- [0xbde2ff,.002,0xfff5e6,3.5,1.48,0,[-49,62,32]],
- [0xffd2a4,.0048,0xffbd6f,4.4,1.05,0,[52,21,-30]],
- [0xccdcf1,.0027,0xfff6eb,3.1,.95,0,[-52,48,22]]][i];
- scene.fog.color.setHex(fog);scene.fog.density=density;sun.color.setHex(light);sun.intensity=power;lightDir.set(...dir);scene.backgroundIntensity=skyPower;
- wet.value=w;pool.visible=w>0;asphalt.color.setHex(w===1?0x595f65:0xa6a6aa);asphalt.roughness=w===1?.4:.82;
- trees.forEach((m,k)=>{m.map=i===2?autumn[k]:green[k];m.color.setHex(i===1?0xd4ffad:0xffffff)});
- grass.color.setHex([0x89937a,0xa6d871,0xd19b57,0xb9b684][i]);fiesta.visible=i===1;
+ mode=i;
+ // 0: Soleado, 1: Nublado, 2: Noche, 3: Lluvioso, 4: Nevado
+ let [fog,density,light,power,skyPower,hemiPow,w,dir]=[
+  [0xbde2ff,.0018,0xfff5e6,3.5,1.48,.66,0,[-49,62,32]],
+  [0x9fb0c2,.0042,0xdce6f2,1.35,.72,.52,0,[-40,48,20]],
+  [0x070d1a,.0055,0x6b8cff,.42,.10,.16,.18,[32,38,-40]],
+  [0x7c8e9e,.0072,0xcad8e8,1.15,.55,.42,1,[-36,29,-50]],
+  [0xd7e4f0,.0062,0xeef6ff,1.85,.92,.58,.25,[-52,48,22]]][i];
+ scene.fog.color.setHex(fog);scene.fog.density=density;sun.color.setHex(light);sun.intensity=power;
+ hemi.intensity=hemiPow;lightDir.set(...dir);scene.backgroundIntensity=skyPower;
+ wet.value=w;pool.visible=i===3;
+ asphalt.color.setHex(i===3?0x4e555d:i===2?0x666d76:i===4?0x77808a:0xa6a6aa);
+ asphalt.roughness=i===3?.28:i===2?.52:i===4?.68:.84;
+ trees.forEach((m,k)=>{m.map=green[k];m.color.setHex(i===0?0xd4ffad:i===2?0x506078:i===4?0xe6f0fa:0xffffff)});
+ grass.color.setHex([0x9ad468,0x7d8a74,0x313d46,0x687564,0xdde8f2][i]);
+ fiesta.visible=i===0;
+ const lightsOn=i>=2;
+ lampHead.color.setRGB(lightsOn?5.5:.22,lightsOn?5.1:.25,lightsOn?4.2:.3);
+ trackLamps.forEach(l=>l.color.setHex(i===2?0xffe4b5:i===3?0xd6ebff:0xfff1dc));
+ precipMat.size=i===4?.22:.11;precipMat.opacity=i===4?.82:.55;precipMat.color.setHex(i===4?0xffffff:0xc8e0f8);
+ if(car)car.traverse(o=>{if(o.isSpotLight)o.intensity=i===2?96:i>=3?68:42});
  document.querySelectorAll('#choices button').forEach((b,k)=>b.classList.toggle('active',k===i));
  if(ready){recolor();reflect();if(lobby&&car.parent===room)finishMap(studioProbe.texture)}}
 let previous=new T.WebGLRenderTarget(1,1,{type:rt.texture.type,samples:2}),progress=1;
@@ -5302,7 +5366,7 @@ function gust(dt){
  fx.uniforms.wind.value=progress;
  if(progress===1&&previous.width>1){previous.setSize(1,1);fx.uniforms.before.value=null}}
 document.querySelectorAll('#choices button').forEach((b,i)=>b.onclick=()=>{changeMode(i);options(false)});
-addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key))changeMode(+e.key-1);if(ready&&e.key==='Escape'){if(workshop.editing())workshop.finish(false);else options(!paused)}});
+addEventListener('keydown',e=>{if(/^[1-5]$/.test(e.key))changeMode(+e.key-1);if(ready&&e.key==='Escape'){if(workshop.editing())workshop.finish(false);else options(!paused)}});
 let orbit=.43,drag=false,dragX;
 let surfaceView=renderer.domElement;
 surfaceView.onpointerdown=e=>{if(lobby||paused)return;drag=e.pointerId;dragX=e.clientX;surfaceView.setPointerCapture(drag)};
@@ -5414,7 +5478,7 @@ function frame(now){
  }requestAnimationFrame(frame);return}if(paused||document.hidden||mustRotate.matches){last=now;requestAnimationFrame(frame);return}if(started)time+=(now-last)/1000;let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){physics(1/120);acc-=1/120}
  if(motor)motor.update(rpm,Math.abs(u),!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),gear,hood,mute);
  // Al esperar la salida, conserva el fotograma hasta que cambie la vista.
- if(!started&&progress===1&&!shock&&!debris.length){
+ if(!started&&progress===1&&!shock&&!debris.length&&mode<3){
  const view=[audi,orbit,hood,mode,rt.width,rt.height,touchUI()].join('/');
  if(restingView===view){requestAnimationFrame(frame);return}
  restingView=view
@@ -5430,10 +5494,10 @@ function frame(now){
  camera.position.set(x,hood?(spec.height*.96)+bump:spec.height+.3+f*1.17,z).addScaledVector(V(Math.sin(a),0,-Math.cos(a)),hood?(audi?.85:.68):-spec.length*1.275-f);
  camera.lookAt(x+Math.sin(a)*12,(hood?.47:mix(-.75,.55,Math.min(1,Math.abs(u)/14))),z-Math.cos(a)*12);
  camera.fov=(hood?73:48)+f*22;camera.updateProjectionMatrix();fx.uniforms.velocity.value=f;
- effects(dt);gust(dt);hud();puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);requestAnimationFrame(frame)}
+ effects(dt);weatherFX(dt);gust(dt);hud();puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);requestAnimationFrame(frame)}
 installVehicle(await buildCar(glb,active),active);glb=null;
 
-try{mode=Number(localStorage.getItem('cgWeather'))&3}catch{}
+try{mode=clamp(Number(localStorage.getItem('cgWeather'))||0,0,4)}catch{}
 weather(mode);
 showroom(performance.now());
 setTimeout(flota.start,1200);
