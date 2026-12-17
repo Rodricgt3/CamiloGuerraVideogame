@@ -4953,6 +4953,7 @@ async function buildCar(buffer,keyName){
 function installVehicle(model,next){
  releaseVehicle(car);
  ({car,body,wheels,finishes,paint,tail}=model);
+ if(audio){motor.dispose();motor=crearMotor(audio,next)}
  active=next;spec=lineup[active];audi=active==='audi';ready=true;part='paint';
  tint=readPref('pegasoPaint');tonesByPart={paint:tint,rim:readPref('cg-rim'),trim:readPref('cg-trim')};
  fixedBest=+readPref('pegasoLap')||Infinity;best=Infinity;
@@ -5118,14 +5119,14 @@ function collide(next){
  u+=impulse*forward;v+=impulse*right;spin=clamp(spin+impulse*arm/1.65,-1.65,1.65);
  crash(px,pz,nx,nz,hit)}
  }}}
-let hood=false,keys={},audio,gain,tones=[],mute=false;
+let hood=false,keys={},audio,motor,mute=false;
 function reset(){
  x=pts[0].x;z=pts[0].z;yaw=camYaw=0;u=v=spin=steer=ax=ay=idx=time=checkpoint=bump=0;rpm=950;gear=count=1;started=false;
  laps.length=0;$('lapList').replaceChildren();shock=cool=0;debris=[];sparks.count=0;$('msg').textContent=hint();window.cgTutorial?.onReset()}
 reset();
 function sound(){
- audio=new AudioContext();gain=audio.createGain();gain.gain.value=0;gain.connect(audio.destination);
- for(let f of [1,2,3,6,9]){let o=audio.createOscillator(),g=audio.createGain();o.type=f===3?'sawtooth':'sine';g.gain.value=f===3?.48:.24;o.connect(g).connect(gain);o.start();tones.push([o,f])}}
+ audio=new AudioContext();motor=crearMotor(audio,active)
+}
 onkeydown=e=>{
  if(lobby&&e.key==="Enter"&&!paused&&e.target===document.body)go();if(lobby||!ready||paused||e.repeat)return;keys[e.code]=true;
  if(e.code==='KeyC')hood=!hood;if(e.code==='KeyR'){reset();orbit=-.49};if(e.code==='KeyM')mute=!mute;
@@ -5193,7 +5194,7 @@ function hud(){
  }
  map.clearRect(0,0,360,320);map.strokeStyle='#ffffffc9';map.lineWidth=7;map.stroke(trackPath);map.beginPath();map.arc(x+80,z+160,11,0,7);map.fillStyle='#ccff24';map.fill();
  window.cgTutorial?.update({speedKph:Math.round(Math.abs(u)*3.6),gas:!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back:!!(held.stop!=null||keys.KeyS||keys.ArrowDown),turn:stickID!==null?analog:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),hand:held.drift!=null||!!keys.Space,hood,lobby,paused});
- if(audio){gain.gain.setTargetAtTime(mute?0:held.throttle!=null||keys.KeyW||keys.ArrowUp?.115:.048,audio.currentTime,.05);for(let [o,f] of tones)o.frequency.setTargetAtTime(f*rpm/60,audio.currentTime,.023)}
+
 }
 // Agrupar elementos fijos. El reflejo local se captura una vez al cargar.
 const batches=new Map();
@@ -5377,10 +5378,11 @@ function frame(now){
  if(detail!==detailView){detailView=detail;stillFrames=0}
  if(!detail||stillFrames++<70)showroom(now)
  }requestAnimationFrame(frame);return}if(paused||document.hidden||mustRotate.matches){last=now;requestAnimationFrame(frame);return}if(started)time+=(now-last)/1000;let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){physics(1/120);acc-=1/120}
+ if(motor)motor.update(rpm,Math.abs(u),!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),gear,hood,mute);
  // Al esperar la salida, conserva el fotograma hasta que cambie la vista.
  if(!started&&progress===1&&!shock&&!debris.length){
  const view=[audi,orbit,hood,mode,rt.width,rt.height,touchUI()].join('/');
- if(restingView===view){if(audio)gain.gain.setTargetAtTime(mute?0:.048,audio.currentTime,.05);requestAnimationFrame(frame);return}
+ if(restingView===view){requestAnimationFrame(frame);return}
  restingView=view
  }else restingView='';
  car.position.set(x,0,z);car.rotation.set(0,-yaw,0);
