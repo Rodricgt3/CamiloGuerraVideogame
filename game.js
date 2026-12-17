@@ -5738,7 +5738,7 @@ function updateRivals(dt){
     r.marks[scarId%6].set(dx*sd.x+dz*sd.z,.56,-dx*tg.x-dz*tg.z,clamp(.9+impact*.04,1,1.55))
    }
    crash(px,pz,nx,nz,impact);
-   if(impact>=3.5)showCallout('IMPACTO','+'+Math.round(impact*25)+' PTS','gold',1200)
+   if(impact>=3.5)showCallout('IMPACTO','+'+Math.round(impact*25)+' PTS','gold',2700)
   }
  }
 }
@@ -5748,7 +5748,7 @@ let npcCharging=null,chargeRemaining=0,nextLaunch=0;
 const boostNotice=$('boostNotice'),boostBar=boostNotice.querySelector('i');
 let chargeDuration=0,boostHide;
 const calloutEl=$('callout');let calloutHide=null;
-function showCallout(title,accent='',tone='gold',ms=1500){
+function showCallout(title,accent='',tone='gold',ms=2700){
  if(!calloutEl)return;
  clearTimeout(calloutHide);
  calloutEl.dataset.tone=tone;
@@ -5799,7 +5799,7 @@ function updateHoloFX(dt,now){
    const nr=i+1;
    if(r.rank&&r.rank!==nr){
     spawnHoloOvertake(r,r.rank,nr);
-    if(r.player)showCallout(nr<r.rank?'REBASE':'PERDISTE PUESTO',(nr<r.rank?'▲ P':'▼ P')+nr,nr<r.rank?'cyan':'red',1400);
+    if(r.player)showCallout(nr<r.rank?'REBASE':'PERDISTE PUESTO',(nr<r.rank?'▲ P':'▼ P')+nr,nr<r.rank?'cyan':'red',2700);
    }
    r.rank=nr;
   });
@@ -5912,7 +5912,7 @@ function releaseLaunchHold(){
  launchHold=false;launchPID=null;launchLeft=0;launchTimer=boostSeconds;
  if(phase==='running'){launchNotice('');nextLaunch=raceClock+3}
  $('drift')?.classList.remove('holding');$('drift')?.classList.add('boosting');
- flameT=boostSeconds;buzz(35);showCallout('⚡ LAUNCH CONTROL','TURBO 2.5S','gold',1500);
+ flameT=boostSeconds;buzz(35);showCallout('⚡ LAUNCH CONTROL','TURBO 2.5S','gold',2700);
  if(audio&&!mute){
   try{
    const b=audio.createBuffer(1,Math.floor(audio.sampleRate*.45),audio.sampleRate),d=b.getChannelData(0);
@@ -6186,7 +6186,7 @@ function physics(dt){
    driftFraction+=dt*speed*Math.min(slip,1)*42;
    const points=Math.floor(driftFraction);driftFraction-=points;
    driftScore+=points;driftCombo+=points;driftShowT=1.2;
-   showCallout('DRIFT','+'+driftCombo+' PTS','cyan',900);
+   showCallout('DRIFT','+'+driftCombo+' PTS','cyan',2700);
   }else if(driftShowT>0){
    driftShowT=Math.max(0,driftShowT-dt);
    if(!driftShowT){saveDrift();driftCombo=0}
@@ -6197,7 +6197,7 @@ function physics(dt){
   if(dist>=120){
    dragDone=true;dragTime=time;
    if(time<dragBest){dragBest=time;try{localStorage.setItem('cgDragBest_'+trackId,dragBest)}catch{}}
-   showCallout('120M · '+stamp(time),Math.round(speed*3.6)+' KM/H'+(time<=dragBest?' ★':''),'gold',3200);
+   showCallout('120M · '+stamp(time),Math.round(speed*3.6)+' KM/H'+(time<=dragBest?' ★':''),'gold',2700);
   }
  }
  if(gameMode==='race'&&time-ghostLastT>=.10&&ghostRec.length<7200){
@@ -6214,7 +6214,7 @@ function physics(dt){
   }
   ghostIndex=0;
   const ck=trackId+':'+active;if(!carLaps[ck]||time<carLaps[ck]){carLaps[ck]=time;try{localStorage.setItem('cgCarLaps',JSON.stringify(carLaps))}catch{}}
-  best=Math.min(best,time);fixedBest=Math.min(fixedBest,time);storeSetting("pegasoLap",fixedBest);if(gameMode==='race'){showCallout('VUELTA '+String(count).padStart(2,'0'),time<=fixedBest?'★ RÉCORD':stamp(time),'cyan',2000);count++;time=0}checkpoint=0;ghostRec=[];ghostLastT=-1}
+  best=Math.min(best,time);fixedBest=Math.min(fixedBest,time);storeSetting("pegasoLap",fixedBest);if(gameMode==='race'){showCallout('VUELTA '+String(count).padStart(2,'0'),time<=fixedBest?'★ RÉCORD':stamp(time),'cyan',2700);count++;time=0}checkpoint=0;ghostRec=[];ghostLastT=-1}
  idx=next;
  for(let w of wheels)w.wheel.rotation.x-=dt*u/w.y
 }
