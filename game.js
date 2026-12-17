@@ -5209,7 +5209,7 @@ rear.onpointerdown=e=>{
 };
 rear.onpointerup=rear.onpointercancel=rear.onlostpointercapture=e=>{if(e.pointerId===rearPointer)rearPointer=null};
 rear.oncontextmenu=e=>e.preventDefault();
-function releaseAll(){rearPointer=null;center();drag=false;held={};keys={};if(launchHold){launchHold=false;launchPID=null;$('drift')?.classList.remove('holding')}document.querySelectorAll('#drive button').forEach(b=>b.classList.remove('down'))}
+function releaseAll(){rearPointer=null;center();drag=false;held={};keys={};if(launchHold){if(phase==='running')launchNotice('');launchHold=false;launchPID=null;$('drift')?.classList.remove('holding')}document.querySelectorAll('#drive button').forEach(b=>b.classList.remove('down'))}
 const stick=$('stick');
 function moveStick(e){
  if(e.pointerId!==stickID)return;
@@ -5372,15 +5372,35 @@ const difficulty=$('nivelGP');
 try{difficulty.value=localStorage.getItem('nivelGP')||'1'}catch{}
 let gridLevel=1;
 const me={player:true},grid=[...rivals,me],gp=$('gp');
-const pace=pts.slice(0,N).map((p,i)=>{
- let speed=50;
- for(let j=0;j<=48;j+=4){
-  const a=tang[(i+j+N-4)%N],b=tang[(i+j+4)%N];
-  const curvature=a.angleTo(b)/8;
-  speed=Math.min(speed,Math.sqrt(11/Math.max(.004,curvature)+16*j))
+// Perfil por metro. Se calcula al formar la parrilla, nunca según la posición en carrera.
+const curvature=pts.slice(0,N).map((_,i)=>tang[(i+N-4)%N].angleTo(tang[(i+4)%N])/8);
+function matchPace(r,level,slot){
+ const opponent=lineup[r.key],margin=1-slot*.025;
+ r.power=Math.min(spec.accel,opponent.accel)*[.74,.86,.96][level]*margin;
+ const grip=Math.min(spec.grip,opponent.grip)*[.47,.62,.78][level]*margin;
+ const limit=Math.min(spec.limit,opponent.limit)*[.72,.84,.95][level];
+ const speeds=r.pace??=new Float32Array(N);
+ for(let i=0;i<N;i++)speeds[i]=Math.min(limit,Math.sqrt(grip/Math.max(.001,curvature[i])));
+ // Dos recorridos para propagar frenadas y aceleraciones a través de la meta.
+ for(let j=2*N-1;j>=0;j--){
+  const i=j%N;
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[7,8.5,10][level]))
  }
- return speed
-});
+ for(let j=0;j<2*N;j++){
+  const i=j%N,v=speeds[(i+N-1)%N];
+  speeds[i]=Math.min(speeds[i],Math.sqrt(v*v+2*Math.max(0,npcAccel(r,v))))
+ }
+ const best=Number(carLaps[trackId+':'+active]);
+ let seconds=0;
+ for(const speed of speeds)seconds+=1/speed;
+ // El récord solo puede moderar el ritmo. Reservar margen para remontar desde P4.
+ const goal=best*[1.18,1.09,1.035][level]/margin+1.5/totalLaps;
+ r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.35,1):1;
+ r.reaction=[.52,.36,.22][level]+slot*.04
+}
+function npcAccel(r,speed){
+ return r.power*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
+}
 let phase='',gridClock=0,raceClock=0,orderKey='',gridLoad=Promise.resolve();
 function showPhase(value){
  phase=value;
@@ -5424,7 +5444,10 @@ if($('vueltasBtn'))$('vueltasBtn').onclick=()=>setTotalLaps(totalLaps>=7?1:total
 document.querySelectorAll('#lapCounts button').forEach(b=>b.onclick=()=>{setTotalLaps(+b.dataset.laps);if(phase)restartSession();options(false)});
 function advanceNPC(r,dt,clock){
  const i=Math.floor(r.s)%N;
- let target=pace[i]*r.factor*1.15;
+ if(clock<r.reaction)return;
+ const boost=r.boost>0?gpBoost:1;
+ if(r.boost>0)r.boost=Math.max(0,r.boost-dt);
+ let target=r.pace[i]*r.factor*(boost>1?1.04:1);
  for(const other of rivals){
   if(other===r||other.finish)continue;
   const gap=other.distance-r.distance;
@@ -5433,7 +5456,7 @@ function advanceNPC(r,dt,clock){
    if(gap<6)target=Math.min(target,Math.max(0,other.speed-3))
   }
  }
- r.speed+=clamp(target-r.speed,-12*dt,r.power*1.22*dt);
+ r.speed+=clamp(target-r.speed,-12*dt,Math.max(0,npcAccel(r,r.speed)*boost)*dt);
  r.lane=mix(r.lane,r.targetLane,1-Math.exp(-dt*1.75));
  r.distance+=r.speed*dt;
  r.s=(r.distance+N)%N;
@@ -5539,7 +5562,7 @@ function gridFrame(dt){
    else $('signal').textContent=String(3-Math.floor(gridClock))
   }
  }
- if(phase==='running'&&raceClock>1&&$('signal').textContent)$('signal').textContent='';
+ if(phase==='running'&&!npcCharging&&!launchHold&&raceClock>1&&$('signal').textContent)$('signal').textContent='';
  if(phase==='running')board()
 }
 let upcomingGrid=null;
@@ -5634,7 +5657,8 @@ function spawnRivals(){
    x=pts[idx].x+side[idx].x*r.lane;z=pts[idx].z+side[idx].z*r.lane;
    yaw=camYaw=Math.atan2(tang[idx].x,-tang[idx].z);return
   }
-  r.speed=0;r.factor=([.72,.92,1.13][gridLevel]-i*.046)*1.04;r.power=([5.3,7.7,9.6][gridLevel]-i*.42)*1.04;
+  r.speed=0;matchPace(r,gridLevel,i);
+  r.launchAt=1.5+i*4+Math.random()*1.6;r.boost=0;
   const tint=(h,s,l)=>'#'+new T.Color().setHSL(h,s,l,T.SRGBColorSpace).getHexString();
   const scheme=[tint(hue+i/3,.68+Math.random()*.32,.36+Math.random()*.26),tint(Math.random(),Math.random()*.6,.16+Math.random()*.65),tint(Math.random(),.8,.42)];
   r.team=scheme[0];
@@ -5696,17 +5720,65 @@ function updateRivals(dt){
  }
 }
 let launchLeft=1,launchHold=false,launchPID=null,launchTimer=0,launchSmooth=0,flameT=0;
+const gpBoost=1.14,boostSeconds=2.5;
+let npcCharging=null,chargeRemaining=0,nextLaunch=0;
+const boostNotice=$('boostNotice'),boostBar=boostNotice.querySelector('i');
+let chargeDuration=0,boostHide;
+function hideBoost(){
+ clearTimeout(boostHide);boostNotice.hidden=true
+}
+function showBoost(r){
+ hideBoost();
+ chargeDuration=chargeRemaining;
+ boostNotice.style.setProperty('--team',r.team);
+ boostNotice.querySelector('img').src='autos/'+r.key+'.jpg';
+ boostNotice.querySelector('b').textContent=r.name;
+ boostNotice.classList.remove('released');
+ boostBar.style.transform='scaleX(0)';
+ boostNotice.hidden=false
+}
+function launchNotice(name){
+ const label=$('signal');
+ label.textContent=name?'LAUNCH · '+name:'';
+ label.style.fontSize=name?'clamp(14px,3.8vh,28px)':'';
+ label.style.whiteSpace=name?'nowrap':''
+}
+function holdGrid(dt){
+ // Solo avanza la carga. Se conserva la velocidad, incluso en mitad de una curva.
+ if(launchHold){
+  rpm=mix(rpm,8250+620*Math.sin(performance.now()*.055),dt*24);
+  return true
+ }
+ if(!npcCharging&&raceClock>=nextLaunch){
+  const r=rivals.find(r=>!r.finish&&raceClock>=r.launchAt&&r.speed>4&&
+   r.pace[(Math.floor(r.s)+12)%N]*r.factor>r.speed+.5);
+  if(!r){nextLaunch=raceClock+.15;return false}
+  npcCharging=r;r.launchAt=Infinity;chargeRemaining=.25+Math.random()*.2;
+  showBoost(r)
+ }
+ if(!npcCharging)return false;
+ chargeRemaining-=dt;
+ if(chargeRemaining<=0){
+  npcCharging.boost=boostSeconds;npcCharging=null;nextLaunch=raceClock+3;
+  boostBar.style.transform='scaleX(1)';
+  boostNotice.classList.add('released');
+  boostHide=setTimeout(hideBoost,900)
+ }
+ return true
+}
 function startLaunchHold(pid){
- if(gameMode==='drift')return;
+ if(gameMode==='drift'||npcCharging)return;
  if(phase&&phase!=='running')return;
  if(!ready||paused||lobby||editingControls||launchLeft<=0||launchTimer>0||launchHold)return;
+ if(phase==='running'){hideBoost();launchNotice('TÚ')}
  launchHold=true;launchPID=pid;started=true;$('msg').textContent='';
  $('drift')?.classList.add('holding');
  enableAudio();
 }
 function releaseLaunchHold(){
  if(!launchHold)return;
- launchHold=false;launchPID=null;launchLeft=0;launchTimer=2.5;
+ launchHold=false;launchPID=null;launchLeft=0;launchTimer=boostSeconds;
+ if(phase==='running'){launchNotice('');nextLaunch=raceClock+3}
  $('drift')?.classList.remove('holding');$('drift')?.classList.add('boosting');
  flameT=.35;buzz(35);
  if(audio&&!mute){
@@ -5894,6 +5966,7 @@ function reset(){
  $('drift').setAttribute('aria-label',gameMode==='drift'?'Derrapar con el freno de mano':'Launch Control');
  prepareGhost();
  x=pts[0].x;z=pts[0].z;yaw=camYaw=0;u=v=spin=steer=ax=ay=idx=time=checkpoint=bump=0;rpm=950;gear=count=1;started=false;
+ npcCharging=null;chargeRemaining=nextLaunch=0;hideBoost();launchNotice('');
  launchLeft=1;launchHold=false;launchPID=null;launchTimer=0;launchSmooth=0;$('drift')?.classList.remove('used','boosting','holding');
   driftScore=0;driftCombo=0;driftShowT=0;dragDone=false;ghostRec=[];ghostLastT=-1;spawnRivals();
  laps.length=0;$('lapList').replaceChildren();shock=cool=0;debris=[];sparks.count=0;$('msg').textContent=hint();window.cgTutorial?.onReset()}
@@ -5907,10 +5980,11 @@ onkeydown=e=>{
  if(lobby&&e.key==="Enter"&&!paused&&e.target===document.body)openSetup();if(entering||lobby||!ready||paused||e.repeat)return;keys[e.code]=true;
  if(e.code==='KeyC')hood=!hood;if(e.code==='KeyR')restartSession();if(e.code==='KeyM')mute=!mute;if(e.code==='KeyL'||e.code==='ShiftLeft'||e.code==='ShiftRight')startLaunchHold('key');
  if(!audio&&window.AudioContext)sound();if(audio)audio.resume()};
-onkeyup=e=>{keys[e.code]=false;if((e.code==='KeyL'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&launchPID==='key')releaseLaunchHold()};onblur=()=>{rearPointer=null;keys={};if(audio)audio.suspend()};
+onkeyup=e=>{keys[e.code]=false;if((e.code==='KeyL'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&launchPID==='key')releaseLaunchHold()};onblur=()=>{releaseAll();if(audio)audio.suspend()};
 const stamp=t=>new Date(t*1000).toISOString().slice(14,23);
 function physics(dt){
  if(phase&&phase!=='running')return;
+ if(phase&&holdGrid(dt))return;
  if(phase){raceClock+=dt;time=raceClock}
  let gas=!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back=!!(held.stop!=null||keys.KeyS||keys.ArrowDown),hand=!!keys.Space||held.drift!=null,
  turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
@@ -5933,7 +6007,7 @@ function physics(dt){
  if(speed*ratios[gear-1]>21.8&&gear<7){gear++;if(rpm>6800)flameT=.12}
  if(speed*ratios[gear-1]<13&&gear>1)gear--;
  rpm=mix(rpm,clamp(900+speed*ratios[gear-1]*367+(gas||launchTimer>0?420:0)+(launchSmooth*650),920,9000),dt*15);
- let force=(gas||launchTimer>0)?spec.accel*Math.min(1,26/(speed+.1))*(1+.72*launchSmooth):back?-4:0;
+ let force=(gas||launchTimer>0)?spec.accel*Math.min(1,26/(speed+.1))*(phase?(launchTimer>0?gpBoost:1):1+.72*launchSmooth):back?-4:0;
  if(brake)force=-Math.sign(u)*Math.min(speed/dt,hand?6:13);
  else if(!gas&&!back&&launchTimer<=0)force=-Math.sign(u)*Math.min(speed/dt,1.4);
  force-=u*(.013+.00073*speed+(edge>9.44?.66:0));
@@ -5947,7 +6021,7 @@ function physics(dt){
  let goal=clamp(u*Math.tan(steer)/spec.axle,-grip/den,grip/den);
  spin=mix(spin,goal,1-Math.exp(-dt*(Math.abs(turn)<.05?3.5:2.25)))}
  v+=dt*(front+rear-u*spin-v*(.65+Math.max(0,5-speed)));
- u=clamp(u+dt*(force+v*spin),-10,spec.limit*(1+.14*launchSmooth));
+ u=clamp(u+dt*(force+v*spin),-10,spec.limit*(phase?(launchTimer>0?1.04:1):1+.14*launchSmooth));
  ax=mix(ax,force,dt*8);ay=mix(ay,front+rear,dt*8);yaw+=spin*dt;
  x+=(u*Math.sin(yaw)+v*Math.cos(yaw))*dt;z+=(-u*Math.cos(yaw)+v*Math.sin(yaw))*dt;
  let next=idx,dist=Infinity;
@@ -6417,6 +6491,7 @@ function frame(now){
  lastDraw=now;
  if(phase==='film'){drawFilm(now);last=now;schedule();return}
  if(started&&!phase)time+=(now-last)/1000;let dt=Math.min(.1,(now-last)/1000);gridFrame(Math.min(.5,(now-last)/1000));last=now;acc+=dt;while(acc>=1/120){physics(1/120);acc-=1/120}
+ if(npcCharging)boostBar.style.transform='scaleX('+(1-chargeRemaining/chargeDuration)+')';
  if(phase==="film"){schedule();return}
  if(motor)motor.update(rpm,Math.abs(u),!!(held.throttle!=null||keys.KeyW||keys.ArrowUp)||launchHold||launchTimer>0,gear,hood,mute);
  // Al esperar la salida, conserva el fotograma hasta que cambie la vista.
@@ -6463,7 +6538,7 @@ function frame(now){
  }
  camera.fov=lookingBack?83:(hood?73:48)+f*22+launchSmooth*11;camera.updateProjectionMatrix();fx.uniforms.velocity.value=Math.min(1.45,f+launchSmooth*.68);
  if(gameMode==="race"){camera.updateMatrixWorld();locateGhost()}
- effects(dt);weatherFX(dt);gust(dt);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);schedule()}
+ if(!npcCharging&&!(phase&&launchHold)){effects(dt);weatherFX(dt);gust(dt)}if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);schedule()}
 installVehicle(await buildCar(glb,active),active);glb=null;
 
 try{mode=Number(localStorage.getItem('cgWeather'))&3;const ht=clamp(Number(localStorage.getItem('cgHorario'))||0,0,4);timeMode=tokyo?(ht>=2?ht:2):ht}catch{}
