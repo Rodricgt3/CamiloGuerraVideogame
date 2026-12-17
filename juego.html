@@ -54,6 +54,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;-w
 #toolbar button{font-size:13px;min-width:44px;height:42px}
 #options{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:18px;background:#0b1525f7;border-radius:18px;border:1px solid #ffffff33;width:min(410px,84vw);max-height:80dvh;overflow:auto;touch-action:pan-y;z-index:5;letter-spacing:.6px}
 #options button{min-height:42px;background:#ffffff13;font-size:12px}
+#options button:disabled{opacity:.28;pointer-events:none}
 #options button.active,#options #done{background:#d1ff52;color:#172332}
 #options #done{float:right;padding:0 18px}
 #options h3{line-height:42px;margin:0 0 8px}
@@ -137,7 +138,8 @@ body.lobby:has(#options:not([hidden])) #list{visibility:hidden}
 <footer><span id="descargas">Preparando colección</span><button id="elegir"></button></footer></dialog>
 <dialog id="circuitos" aria-label="Circuitos"><form method="dialog"><button>‹ Volver</button> ELIGE CIRCUITO</form>
 <button data-track="pegaso">MDR Pegaso<small>Toluca · México</small></button>
-<button data-track="sierra">Sierra<small>México</small></button></dialog>
+<button data-track="sierra">Sierra<small>México</small></button>
+<button data-track="tokyo">Tokyo Neon<small>Shibuya · Japón · Solo noche</small></button></dialog>
 <style>
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 body>canvas{position:fixed;inset:0;width:100% !important;height:100% !important;z-index:0}
@@ -146,4 +148,4 @@ aside,#toolbar,#drive,#damage,details{z-index:1}
 #toolbar{z-index:2}
 #sens{width:46%}
 </style>
-<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=15"><link rel="stylesheet" href="tutorial.css?v=10"><script src="taller.js?v=6"></script><script src="controls.js?v=6"></script><script src="coches.js?v=14"></script><script src="precarga.js?v=12"></script><script src="seleccion.js?v=17"></script><script src="tutorial.js?v=13"></script><script src="three.js"></script><script src="sonidos/bancos.js?v=2"></script><script src="motor.js?v=5"></script><script src="game.js?v=28"></script></html>
+<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=15"><link rel="stylesheet" href="tutorial.css?v=10"><script src="taller.js?v=6"></script><script src="controls.js?v=7"></script><script src="coches.js?v=16"></script><script src="precarga.js?v=12"></script><script src="seleccion.js?v=18"></script><script src="tutorial.js?v=13"></script><script src="three.js"></script><script src="sonidos/bancos.js?v=3"></script><script src="motor.js?v=7"></script><script src="game.js?v=31"></script></html>

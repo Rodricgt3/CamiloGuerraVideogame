@@ -3,7 +3,6 @@
 const vocesMotor={
  porsche: [6,9000,128,675,.38,.00,1],
  turbo:   [6,7200,101,475,.52,.80,.94],
- gt3r:    [6,9300,169,915,.31,.00,1.05],
  rexy:    [6,9150,146,775,.62,.00,1.04],
  audi:    [8,6800,91,385,.82,.66,1.05],
  c8:      [8,6600,83,445,.93,.00,1.09],
@@ -15,6 +14,8 @@ const vocesMotor={
  p918:    [8,9150,138,860,.44,.18,1.01],
  mclaren: [8,8500,126,760,.48,.85,.98],
  mustang: [8,7250,96,510,.86,.28,1.07],
+ sterrato:[10,8500,152,890,.42,.00,1.03],
+ sto:     [10,8600,156,915,.40,.00,1.04],
  tesla:   [0,0,100,470,0,0,.82]
 };
 
@@ -99,9 +100,9 @@ function crearMotor(ctx,key){
 }
 
 // Solo se mantiene en memoria el banco del coche actual.
-const muestrasMotor={porsche:'gt3rs',gt3r:'gt3rs',rexy:'gt3rs',turbo:'turbos',
+const muestrasMotor={porsche:'gt3rs',rexy:'gt3rs',turbo:'turbos',
  audi:'audi',sf90:'sf90',c8:'c8',jesko:'765lt',apollo:'svj',revuelto:'svj',
- carreragt:'carreragt',p918:'p918',mclaren:'mclaren650s',mustang:'mustang',tesla:'tesla'};
+ carreragt:'carreragt',p918:'p918',mclaren:'mclaren650s',mustang:'mustang',sterrato:'sterrato',sto:'sterrato',tesla:'tesla'};
 function grabacion(ctx,key,dest){
  const id=muestrasMotor[key];
  if(!id||typeof bancos==='undefined')return null;

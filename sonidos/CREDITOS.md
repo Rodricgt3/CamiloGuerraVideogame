@@ -40,3 +40,4 @@ Grabaciones adicionales CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 - Porsche 918 Spyder, https://commons.wikimedia.org/wiki/File:Porsche_918_Spyder_-_engine_and_exhaust_sound_(YouTube_LiC9QnoKGA8).opus
 - McLaren 650S, https://commons.wikimedia.org/wiki/File:McLaren_650S_-_engine_and_exhaust_sound_(YouTube_yjsN6YoJm2o).opus
 - Ford Mustang GT (S550), https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus
+- Lamborghini Huracán Performante, https://commons.wikimedia.org/wiki/File:Lamborghini_Huracan_Performante_-_engine_and_exhaust_sound_(YouTube_mgrAYKhz5gM).opus

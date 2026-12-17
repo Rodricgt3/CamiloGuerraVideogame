@@ -1,4 +1,4 @@
-function montarCatalogo(actual,elegir,cambiarPista,jp){
+function montarCatalogo(actual,elegir,cambiarPista,trackId){
  const el=id=>document.getElementById(id);
  const dialog=el('catalogo'),rail=el('fichas'),keys=Object.keys(lineup);
  let index=0;
@@ -55,7 +55,7 @@ function montarCatalogo(actual,elegir,cambiarPista,jp){
  el('pista').onclick=()=>el('circuitos').showModal();
  el('circuitos').onkeydown=e=>e.stopPropagation();
  for(const b of document.querySelectorAll('[data-track]')){
-   const same=(b.dataset.track==='sierra')===jp;
+   const same=b.dataset.track===trackId;
    b.setAttribute('aria-pressed',same);
    b.onclick=()=>{el('circuitos').close();if(!same)cambiarPista(b.dataset.track)}
  }

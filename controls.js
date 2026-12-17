@@ -9,7 +9,7 @@
  document.addEventListener('touchmove',e=>{if(e.touches.length>1)lock(e)},{passive:false});
  const loading=document.getElementById('loading');
  const reel=document.getElementById('introReel');
- const posters=['loading/load1.jpg','loading/load2.jpg','loading/load3.jpg'];
+ const posters=['loading/load1.jpg','loading/load2.jpg','loading/load3.jpg','loading/load4.jpg','loading/load5.jpg','loading/load6.jpg'];
  // Shuffle posters randomly so every launch starts on a random hyperrealistic loading screen
  for(let i=posters.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[posters[i],posters[j]]=[posters[j],posters[i]]}
  const slides=posters.map((src,i)=>{const img=document.createElement('img');img.src=src;img.alt='';if(i===0)img.className='on';reel?.appendChild(img);return img});
