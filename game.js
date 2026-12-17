@@ -5658,7 +5658,15 @@ function gust(dt){
  fx.uniforms.wind.value=progress;
  if(progress===1&&previous.width>1){previous.setSize(1,1);fx.uniforms.before.value=null}}
 document.querySelectorAll('#choices button').forEach((b,i)=>b.onclick=()=>{changeMode(i);options(false)});
-document.querySelectorAll('#gameModes button').forEach(b=>b.onclick=()=>{gameMode=b.dataset.gmode;document.querySelectorAll('#gameModes button').forEach(x=>x.classList.toggle('active',x===b));reset();options(false)});
+const modeLabels={race:'Contrarreloj',drift:'Drift',drag:'120m Drag'},modeOrder=['race','drift','drag'];
+function setGameMode(m){
+ gameMode=m;
+ if($('nombreModo'))$('nombreModo').textContent=modeLabels[m]||'Contrarreloj';
+ document.querySelectorAll('#gameModes button').forEach(x=>x.classList.toggle('active',x.dataset.gmode===m));
+ reset();
+}
+if($('modoBtn'))$('modoBtn').onclick=()=>setGameMode(modeOrder[(modeOrder.indexOf(gameMode)+1)%modeOrder.length]);
+document.querySelectorAll('#gameModes button').forEach(b=>b.onclick=()=>{setGameMode(b.dataset.gmode);options(false)});
 document.querySelectorAll('#horarios button').forEach((b,t)=>b.onclick=()=>{changeTime(t);options(false)});
 addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key))changeMode(+e.key-1);if(ready&&e.key==='Escape'){if(editingControls)exitCtrlEditor(false);else if(workshop.editing())workshop.finish(false);else options(!paused)}});
 let orbit=.43,drag=false,dragX;
