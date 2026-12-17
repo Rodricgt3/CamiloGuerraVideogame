@@ -61,7 +61,7 @@ dialog button{touch-action:manipulation;background:#26384d;font-size:clamp(12px,
 #circuitos>button{display:block;text-align:left;margin-top:2vmin;width:100%;font:italic 900 5vmin Arial;padding:3vmin 10vw 3vmin 3vmin;background:linear-gradient(120deg,#214666,#112034);border-left:4px solid #44749d}
 #circuitos small{display:block;font:normal 14px Arial}
 #circuitos [aria-pressed=true]{border-color:#ffbc29;color:#ffcf43}
-@media(orientation:portrait) and (pointer:fine){
+@media(orientation:portrait){
  #home #list{grid-template-columns:1fr 1fr}
  #home #list #pista,#home #list #play{grid-row:2;grid-column:auto}
  #home #list button,#home #list #pista,#home #list #play{height:9dvh;font-size:3.5vw;justify-content:center}
@@ -89,8 +89,8 @@ dialog{letter-spacing:normal}
 #catalogo #fichas span{letter-spacing:0}
 #catalogo #fichas img{pointer-events:none}
 #catalogo #fichas button{touch-action:none}
-@media(orientation:portrait) and (pointer:fine){#catalogo #expositor>div,#catalogo #expositor section{width:45%}}
-@media(orientation:landscape),(pointer:coarse){#catalogo[open]{width:min(91%,182dvh);font-size:min(1.5vw,2.85dvh)}}
+@media(orientation:portrait){#catalogo #expositor>div,#catalogo #expositor section{width:45%}}
+@media(orientation:landscape){#catalogo[open]{width:min(91vw,182dvh);font-size:min(1.5vw,2.85dvh)}}
 
 #fichas .local span:before{content:"● ";color:#69ffb3}
 

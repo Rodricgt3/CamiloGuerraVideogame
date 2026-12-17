@@ -27,12 +27,11 @@ function montarCatalogo(actual,elegir,cambiarPista,jp){
  // El juego bloquea el desplazamiento nativo para que iOS no haga zoom.
  let drag;
  rail.onpointerdown=e=>{
-   const land=document.documentElement.classList.contains('auto-land');
-   drag={id:e.pointerId,x:land?e.clientY:e.clientX,left:rail.scrollLeft,moved:false,land}
+   drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft,moved:false}
  };
  rail.onpointermove=e=>{
    if(drag?.id!==e.pointerId)return;
-   let dx=(drag.land?e.clientY:e.clientX)-drag.x;
+   let dx=e.clientX-drag.x;
    if(Math.abs(dx)>6){drag.moved=true;rail.setPointerCapture(e.pointerId)}
    if(drag.moved)rail.scrollLeft=drag.left-dx
  };

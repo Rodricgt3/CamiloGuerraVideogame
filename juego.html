@@ -15,7 +15,7 @@ nav{position:absolute;left:4vw;bottom:6vh;font-size:10px;line-height:2}
 #msg{position:absolute;top:18%;width:100%;text-align:center;color:#dcff68}
 @media(max-width:640px){aside{zoom:.72}nav{max-width:180px}}
 </style>
-<div id="loading" role="status"><div id="introReel" aria-hidden="true"><img class="on" src="desktop.jpg" alt=""><img src="cover.jpg" alt=""><img src="autos/p918.jpg" alt=""><img src="autos/mclaren.jpg" alt=""><img src="autos/carreragt.jpg" alt=""><img src="autos/sf90.jpg" alt=""></div><audio id="introAudio" src="sonidos/intro.wav" preload="auto"></audio><img class="brand-logo" src="logo.png" alt="RODRICGT3 Videogame"><b>VIDEOGAME</b><progress max="100" value="3"></progress><p>PREPARANDO EL GARAJE</p><button id="introSound" type="button" hidden>♪ Activar música</button><a href="./juego.html" hidden>Volver a intentar</a></div><aside>
+<div id="loading" role="status"><div id="introReel" aria-hidden="true"></div><img class="brand-logo" src="logo.png" alt="RODRICGT3 Videogame"><b>VIDEOGAME</b><progress max="100" value="3"></progress><p>PREPARANDO EL GARAJE</p><a href="./juego.html" hidden>Volver a intentar</a></div><aside>
 <div id="history"><small>CONTRARRELOJ</small>VUELTA <span id="lapNo">01</span><ol id="lapList"></ol></div>
 <div id="timing"><div>TIEMPO <span id="currentLap"></span></div><div>ÚLTIMA <span id="lastLap"></span></div><div>MEJOR <span id="bestLap"></span></div></div>
 <div id="dash"><div id="leds"><i></i></div><span id="kph"></span> <small>KM/H</small>
@@ -82,7 +82,8 @@ footer{right:50%;transform:translateX(50%);bottom:var(--low);width:154px;font-si
 #msg{top:23%;font-size:10px;letter-spacing:1px}
 #toolbar{top:max(6px,env(safe-area-inset-top))}#toolbar button{padding:7px;font-size:12px}
 }
-#rotate{display:none!important}
+@media(orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:850px){
+#rotate{position:fixed;inset:0;background:radial-gradient(circle at center,#121e33,#070b14 75%);display:grid;place-content:center;justify-items:center;text-align:center;line-height:1.8;z-index:200;color:#cbff39;padding:24px}}
 </style>
 <div id="damage"></div>
 <div id="drive"><div id="stick"><span>‹</span><i id="knob" aria-label="Dirección"><svg class="raceIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .01 0M3 10h18M5 11l5 4 2 6 2-6 5-4M11 12h2"/></svg></i><span>›</span></div>
@@ -95,7 +96,7 @@ footer{right:50%;transform:translateX(50%);bottom:var(--low);width:154px;font-si
 <div class="opt-pane" data-pane="ctrl" hidden><div id="ctrlRef" class="ctrl-ref"></div></div>
 <div id="shopName"><img alt="" src="icon-180.png">Taller GT3 RS</div><button id="compare"></button><button id="closeStudio" aria-label="Cancelar cambios">×</button><div id="finishInfo"></div><div id="parts"><button data-part="paint"><svg viewBox="0 0 58 34"><path d="M3 22l4-7 11-2 9-7h11l8 8 9 4v7h-6M37 25H19M8 25H3v-3"/><circle cx="13" cy="24" r="5"/><circle cx="43" cy="24" r="5"/></svg>Carrocería</button><button data-part="rim"><svg viewBox="0 0 58 34"><circle cx="29" cy="17" r="15"/><circle cx="29" cy="17" r="11"/><circle cx="29" cy="17" r="2"/><path d="M29 6v11l10-3m-10 3l6 9m-6-9l-6 9m6-9l-10-3"/></svg>Rines</button><button data-part="trim"><svg viewBox="0 0 58 34"><path d="M18 3h7l1 6h-8zM17 13h9l4 9h14l2 5H21l-4-14ZM23 31h19M34 16l7-8m-4 4l7 6"/></svg>Interior</button></div><span id="paintTitle">Pintura</span><div id="colors"><button data-color="">Original</button><button aria-label="Blanco" data-color="#f9faff"></button><button aria-label="Cobre" data-color="#c07942"></button><button aria-label="Azul" data-color="#176bde"></button><button aria-label="Grafito" data-color="#363c48"></button><button aria-label="Amarillo" data-color="#ffbd0e"></button><button aria-label="Verde" data-color="#009672"></button><label>Otro<input aria-label="Color personalizado" type="color" id="custom" value="#42d2ef"></label></div>
 <div id="stats"></div>
-</div><div id="rotate"><b>↻　Gira tu teléfono</b>Conduce en horizontal</div>
+</div><div id="rotate"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#cbff39" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2M2 12a10 10 0 0 1 3-7m17 7a10 10 0 0 1-3 7"/></svg><b>Gira tu teléfono</b><span>Conduce en horizontal</span></div>
 
 <details><summary>Créditos</summary><a href="sonidos/CREDITOS.md" target="_blank">Grabaciones CC BY 3.0</a> · <a href="https://sketchfab.com/3d-models/2023-porsche-911-gt3-rs-27-carrera-tribute-992-f17a982d5d8a4d97baef4b00b51a4e9a">2023 Porsche 911 GT3 RS 2.7 Carrera Tribute 992</a> por Ddiaz Design. Adaptación de materiales, escala y ruedas bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://sketchfab.com/3d-models/unpacked-exmods-audi-rs6gt-avant-59b8492b5cd24723b39787bcb13b6bc3">Audi RS 6 Avant GT</a> de MattDoesBlender. Adaptación de materiales y ruedas bajo CC BY-NC-SA 4.0. Texturas y HDR de Poly Haven.</details>
 <style>
@@ -145,4 +146,4 @@ aside,#toolbar,#drive,#damage,details{z-index:1}
 #toolbar{z-index:2}
 #sens{width:46%}
 </style>
-<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=14"><link rel="stylesheet" href="tutorial.css?v=8"><script src="taller.js?v=6"></script><script src="controls.js?v=3"></script><script src="coches.js?v=13"></script><script src="precarga.js?v=12"></script><script src="seleccion.js?v=16"></script><script src="tutorial.js?v=13"></script><script src="three.js"></script><script src="sonidos/bancos.js"></script><script src="motor.js?v=3"></script><script src="game.js?v=25"></script></html>
+<link rel="stylesheet" href="./mobile.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="taller.css"><link rel="stylesheet" href="menu.css?v=15"><link rel="stylesheet" href="tutorial.css?v=10"><script src="taller.js?v=6"></script><script src="controls.js?v=6"></script><script src="coches.js?v=14"></script><script src="precarga.js?v=12"></script><script src="seleccion.js?v=17"></script><script src="tutorial.js?v=13"></script><script src="three.js"></script><script src="sonidos/bancos.js?v=2"></script><script src="motor.js?v=5"></script><script src="game.js?v=28"></script></html>

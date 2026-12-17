@@ -717,107 +717,21 @@ aside footer em#gear {
   }
 }
 
-/* Auto-Landscape on Mobile PWA even when phone is held vertically */
-html.auto-land body {
-  position: fixed !important;
-  top: 0 !important;
-  left: 100vw !important;
-  width: 100dvh !important;
-  height: 100vw !important;
-  transform: rotate(90deg);
-  transform-origin: top left;
-}
-
-html.auto-land #drive {
-  width: 100% !important;
-  height: 100% !important;
-  --left: max(15px, env(safe-area-inset-top));
-  --right: max(15px, env(safe-area-inset-bottom));
-  --low: max(12px, env(safe-area-inset-left));
-  --unit: clamp(1px, calc(.275 * var(--vh)), 1.6px);
-  --pedal: clamp(78px, calc(14 * var(--vw)), 147px);
-}
-
-html.auto-land aside,
-html.auto-land #home,
-html.auto-land #loading {
-  --left: max(15px, env(safe-area-inset-top));
-  --right: max(15px, env(safe-area-inset-bottom));
-  --low: max(12px, env(safe-area-inset-left));
-  --unit: clamp(1px, calc(.275 * var(--vh)), 1.6px);
-}
-
-html.auto-land #drive #throttle {
-  width: clamp(64px, calc(9 * var(--vw)), 104px);
-  height: clamp(84px, calc(26 * var(--vh)), 148px);
-}
-
-html.auto-land #drive #stop {
-  height: clamp(52px, calc(17 * var(--vh)), 90px);
-}
-
-html.auto-land #drive #stick {
-  bottom: calc(var(--low) + clamp(52px, calc(17 * var(--vh)), 90px) + 8px);
-  height: clamp(46px, calc(13 * var(--vh)), 68px);
-}
-
-html.auto-land #toolbar button,
-html.auto-land #drive #drift {
-  width: clamp(40px, calc(12 * var(--vh)), 65px);
-  height: clamp(40px, calc(12 * var(--vh)), 65px);
-}
-
-html.auto-land #toolbar #restart {
-  bottom: calc(var(--low) + clamp(52px, calc(14 * var(--vh)), 74px));
-}
-
-html.auto-land #home {
-  --bar: clamp(42px, calc(10 * var(--vh)), 92px);
-}
-
-html.auto-land #loading img.brand-logo {
-  width: min(calc(65 * var(--vh)), calc(72 * var(--vw)), 380px);
-}
-
-html.auto-land #home #tag {
-  left: calc(var(--edge) + var(--bar) * 2.55 + calc(1.4 * var(--vw)));
-}
-
-html.auto-land #home #list button,
-html.auto-land #home #list #play {
-  height: clamp(44px, calc(12 * var(--vh)), 118px);
-  font-size: clamp(11px, calc(1.85 * var(--vw)), calc(4.2 * var(--vh)));
-}
-
-html.auto-land #home #list #play {
-  height: clamp(50px, calc(14 * var(--vh)), 140px);
-  font-size: min(calc(2.65 * var(--vw)), calc(6 * var(--vh)));
-}
-
-html.auto-land #catalogo[open] {
-  width: min(92%, calc(182 * var(--vh)));
-  height: 88%;
-  font-size: min(calc(1.5 * var(--vw)), calc(2.85 * var(--vh)));
-}
-
-html.auto-land #tutorial {
-  top: max(40px, calc(11 * var(--vh)));
-  width: min(360px, 68%);
-}
-
-html.auto-land #options[data-panel="prefs"] {
-  width: min(440px, 84%);
-  max-height: 86%;
-}
-
-html.auto-land #options[data-panel="garage"] {
-  --row: clamp(56px, calc(16 * var(--vh)), 138px);
-  --side: clamp(150px, calc(22 * var(--vw)), 328px);
-}
-
-/* Loading Intro Video Reel & Music */
+/* Loading Intro Hyperrealistic Screens */
 #loading {
   overflow: hidden;
+  align-content: end;
+  padding-bottom: max(5dvh, 28px);
+}
+
+#loading:not(.intro-done) img.brand-logo,
+#loading:not(.intro-done) b {
+  display: none;
+}
+
+#loading.intro-done {
+  align-content: center;
+  padding-bottom: 0;
 }
 
 #loading > :not(#introReel) {
@@ -825,8 +739,7 @@ html.auto-land #options[data-panel="garage"] {
   z-index: 2;
 }
 
-#loading.intro-done #introReel,
-#loading.intro-done #introSound {
+#loading.intro-done #introReel {
   display: none !important;
 }
 
@@ -843,9 +756,7 @@ html.auto-land #options[data-panel="garage"] {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background:
-    radial-gradient(circle at center, rgba(6, 10, 18, 0.36) 0%, rgba(5, 8, 15, 0.86) 72%),
-    linear-gradient(180deg, rgba(4, 7, 13, 0.72) 0%, transparent 25%, transparent 72%, rgba(4, 7, 13, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(4, 7, 13, 0.25) 0%, transparent 32%, transparent 64%, rgba(4, 7, 13, 0.92) 100%);
 }
 
 #introReel img {
@@ -855,21 +766,22 @@ html.auto-land #options[data-panel="garage"] {
   height: 100% !important;
   max-width: none !important;
   object-fit: cover;
+  object-position: center 42%;
   mix-blend-mode: normal !important;
   margin: 0 !important;
   opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 0.42s ease;
+  transform: scale(1.02);
+  transition: opacity 0.55s ease;
 }
 
 #introReel img.on {
-  opacity: 0.72;
-  animation: cgReelZoom 1.2s ease-out forwards;
+  opacity: 1;
+  animation: cgReelZoom 2.4s ease-out forwards;
 }
 
 @keyframes cgReelZoom {
-  from { transform: scale(1.04) translateX(-1%); }
-  to { transform: scale(1.16) translateX(1.2%); }
+  from { transform: scale(1.02); }
+  to { transform: scale(1.09); }
 }
 
 #loading img.brand-logo {
@@ -885,17 +797,28 @@ html.auto-land #options[data-panel="garage"] {
   margin-top: -2px;
 }
 
-#introSound {
-  margin-top: 12px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(11, 19, 32, 0.82);
-  border: 1px solid rgba(203, 255, 57, 0.45);
-  color: var(--cg-volt);
-  font: 800 10.5px Arial, sans-serif;
-  letter-spacing: 1px;
+/* Rotate-to-Landscape Overlay */
+#rotate svg {
+  margin-bottom: 12px;
+  animation: cgTilt 2.2s ease-in-out infinite;
+}
+
+#rotate b {
+  font: italic 900 20px/1.2 Arial, sans-serif;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
-  cursor: pointer;
-  touch-action: manipulation;
-  pointer-events: auto;
+  color: #fff;
+}
+
+#rotate span {
+  font: 700 11px/1.6 Arial, sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cg-volt);
+}
+
+@keyframes cgTilt {
+  0%, 25% { transform: rotate(0deg); }
+  55%, 80% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
 }

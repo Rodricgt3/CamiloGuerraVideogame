@@ -36,3 +36,7 @@ Grabaciones adicionales CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 - Audi RS6 con escape MTM, Hi_5 https://commons.wikimedia.org/wiki/File:Audi_Rs6_with_MTM_exhaust_-_engine_and_exhaust_sound_(YouTube_r7XhE-i6kuw).opus
 - Ferrari SF90, Hungarian Supercar Spotters https://commons.wikimedia.org/wiki/File:Ferrari_SF90_-_engine_and_exhaust_sound_(YouTube_hxXRbb6VFZw).opus
 - Chevrolet Corvette Stingray, Gripforce Clutches https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_Stingray_-_engine_and_exhaust_sound_(YouTube_TiObDdbrbOs).opus
+- Porsche Carrera GT, https://commons.wikimedia.org/wiki/File:Porsche_Carrera_GT_-_engine_and_exhaust_sound_(YouTube_JwrOv5WzFCk).opus
+- Porsche 918 Spyder, https://commons.wikimedia.org/wiki/File:Porsche_918_Spyder_-_engine_and_exhaust_sound_(YouTube_LiC9QnoKGA8).opus
+- McLaren 650S, https://commons.wikimedia.org/wiki/File:McLaren_650S_-_engine_and_exhaust_sound_(YouTube_yjsN6YoJm2o).opus
+- Ford Mustang GT (S550), https://commons.wikimedia.org/wiki/File:Ford_Mustang_GT_(S550)_-_engine_and_exhaust_sound_(YouTube_2ceiDjGgpI8).opus

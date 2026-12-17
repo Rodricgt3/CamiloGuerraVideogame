@@ -4841,8 +4841,8 @@ function customize(m,id,info){
  const part=id===info.paint?'paint':info.rims.includes(id)?'rim':info.trim.includes(id)?'trim':null;
  if(!part)return;
  const cabin=info.key==="sf90"&&part==="trim";
- const treatment=info.key==='porsche'?(part==='paint'?'body':'green'):['tesla','sf90','mclaren'].includes(info.key)&&part==='rim'?'truck':'finish';
- const factor=['sf90','jesko','apollo','carreragt','p918','mclaren'].includes(info.key)||info.key==='turbo'||info.key==='c8'||info.key==='revuelto';
+ const treatment=info.key==='porsche'?(part==='paint'?'body':'green'):['tesla','sf90','mclaren','mustang'].includes(info.key)&&part==='rim'?'truck':'finish';
+ const factor=['sf90','jesko','apollo','carreragt','p918','mclaren','mustang'].includes(info.key)||info.key==='turbo'||info.key==='c8'||info.key==='revuelto';
  m.customProgramCacheKey=()=>info.key+part+treatment+id;
  m.onBeforeCompile=shader=>{
  shader.uniforms.accent=accents[part];
@@ -4862,8 +4862,9 @@ function customize(m,id,info){
  float hi=max(base.r,max(base.g,base.b));
  float mask=smoothstep(.09,.43,(base.g-max(base.r,base.b))/max(base.g,.006));
  ${treatment==='green'?'diffuseColor.rgb=mix(base,accent*clamp(.18+base.g*1.6,.18,1.4),mask);':
- treatment==='truck'?'if(length(tirePos.yz)<'+(info.key==='tesla'?'.302':info.key==='mclaren'?'.265':'.277')+')diffuseColor.rgb=accent*(.84+.35*hi);':
+ treatment==='truck'?'if(length(tirePos.yz)<'+(info.key==='tesla'?'.302':info.key==='mclaren'?'.265':info.key==='mustang'?'.260':'.277')+')diffuseColor.rgb=accent*(.84+.35*hi);':
  cabin?'if(abs(tirePos.x)<.65 && tirePos.z>-.78 && tirePos.z<.77 && tirePos.y<1.08)diffuseColor.rgb=accent*(.38+.62*hi);':
+ info.key==='mustang'&&part==='paint'?'diffuseColor.rgb=accent*(.62+.38*hi);':
  factor?'diffuseColor.rgb=accent*(.25+.75*hi);':
  'diffuseColor.rgb=accent*clamp(hi*1.3+'+(part==='trim'?'.09':'.0')+',0.,1.);'}
  }`}`)}
@@ -5003,7 +5004,7 @@ async function buildCar(buffer,keyName){
  if(corner){
  let assembly=hubs.get(corner);
  if(!assembly){let hub=group(car),wheel=group(hub);assembly={hub,wheel};hubs.set(corner,assembly)}
- if(info.tires.includes(id)){if(keyName==="tesla"||keyName==="apollo"){geo.boundingBox.makeEmpty();for(let i of indices)geo.boundingBox.expandByPoint(V().fromBufferAttribute(geo.attributes.position,i))}const center=geo.boundingBox.getCenter(V());if(keyName==='tesla'){center.x=parseInt(corner)*.91;center.y=geo.boundingBox.min.y+.007+(center.z<0?.49:.48)}assembly.hub.position.copy(center);assembly.z=center.z;assembly.y=center.y;wheels.push(assembly)}
+ if(info.tires.includes(id)){if(keyName==="tesla"||keyName==="apollo"||keyName==="carreragt"){geo.boundingBox.makeEmpty();for(let i of indices)geo.boundingBox.expandByPoint(V().fromBufferAttribute(geo.attributes.position,i))}const center=geo.boundingBox.getCenter(V());if(keyName==='tesla'){center.x=parseInt(corner)*.91;center.y=geo.boundingBox.min.y+.007+(center.z<0?.49:.48)}assembly.hub.position.copy(center);assembly.z=center.z;assembly.y=center.y;wheels.push(assembly)}
  const fixed=info.fixed?.includes(id);
  (fixed?assembly.hub:assembly.wheel).add(obj)}
  if(!info.locked&&[info.paint,info.glass,...info.rims,info.key==="porsche"?12:2].includes(id))finishes.add(m)}
@@ -5090,9 +5091,7 @@ c*=.184*(1.-r*.46);c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
 gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.4545)),1.);}`});
 mesh(post,new T.PlaneGeometry(2,2),fx);
 const touchMedia=matchMedia('(pointer:coarse),(max-height:560px),(max-width:850px)'),touchUI=()=>touchMedia.matches;
-const isAutoLand=()=>document.documentElement.classList.contains('auto-land');
-const pointerX=e=>isAutoLand()?e.clientY:e.clientX;
-onresize=()=>{let cw=document.documentElement.clientWidth,ch=document.documentElement.clientHeight,land=matchMedia('(pointer:coarse)').matches&&ch>cw;document.documentElement.classList.toggle('auto-land',land);let w=land?ch:cw,h=land?cw:ch;document.documentElement.style.setProperty('--vw',(w/100)+'px');document.documentElement.style.setProperty('--vh',(h/100)+'px');renderer.setSize(w,h);let scale=Math.min(devicePixelRatio,1.85,Math.sqrt(3500000/(w*h)));renderer.setPixelRatio(scale);camera.aspect=w/h;camera.updateProjectionMatrix();rt.setSize(Math.floor(w*scale),Math.floor(h*scale))};onresize();
+onresize=()=>{let w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;renderer.setSize(w,h);let scale=Math.min(devicePixelRatio,1.85,Math.sqrt(3500000/(w*h)));renderer.setPixelRatio(scale);camera.aspect=w/h;camera.updateProjectionMatrix();rt.setSize(Math.floor(w*scale),Math.floor(h*scale))};onresize();
 try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
 // Modelo bicicleta con fuerzas laterales limitadas por la carga de cada eje
 let x,z,yaw,u,v,spin,steer,ax,ay,idx,time,best=Infinity,count,checkpoint,started,camYaw,rpm,gear,bump,brake;
@@ -5125,13 +5124,13 @@ const workshop=garageUI({get:()=>tonesByPart,focus:()=>part,
  close:()=>options(false)});
 $('sens').oninput=()=>{sensitivity=+$('sens').value/100;$('pct').value=$('sens').value+'%';storeSetting('pegasoSteer',$('sens').value)};
 $('sens').oninput();
-function enableAudio(){if(!audio&&window.AudioContext)sound();audio?.resume()}
+function enableAudio(){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}if(!audio&&window.AudioContext)sound();audio?.resume()}
 function center(){stick.classList.remove('steering');stickID=null;analog=0;$('knob').style.transform=''}
 function releaseAll(){center();held={};keys={};document.querySelectorAll('#drive button').forEach(b=>b.classList.remove('down'))}
 const stick=$('stick');
 function moveStick(e){
  if(e.pointerId!==stickID)return;
- let b=stick.getBoundingClientRect(),land=isAutoLand(),span=(land?b.height:b.width)/2-21,t=clamp((pointerX(e)-steeringOrigin)/Math.max(span,34),-1,1);
+ let b=stick.getBoundingClientRect(),span=b.width/2-21,t=clamp((e.clientX-steeringOrigin)/Math.max(span,34),-1,1);
  stick.classList.add('steering');
  analog=Math.sign(t)*Math.pow(Math.max(0,(Math.abs(t)-.035)/.965),1.12);
  $('knob').style.transform='translateX('+span*t+'px)'}
@@ -5141,10 +5140,10 @@ function releasePointer(pid){
   if(held[id]===pid){delete held[id];$(id).classList.remove('down')}
  }
 }
-stick.onpointerdown=e=>{if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=isAutoLand()?rect.top+rect.height/2:rect.left+rect.width/2;stickID=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch{}moveStick(e)};
+stick.onpointerdown=e=>{if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch{}moveStick(e)};
 stick.onpointermove=moveStick;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===stickID)center()};
 for(let id of ['throttle','stop','drift']){
- let b=$(id);b.onpointerdown=e=>{if(!ready||paused)return;if(id==='stop'&&stickID===null){steeringOrigin=pointerX(e);stickID=e.pointerId}enableAudio();held[id]=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('down')};
+ let b=$(id);b.onpointerdown=e=>{if(!ready||paused)return;if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('down')};
  if(id==='stop')b.onpointermove=moveStick;
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>releasePointer(e.pointerId)}
 addEventListener('pointerup',e=>releasePointer(e.pointerId));
@@ -5212,6 +5211,7 @@ function reset(){
  laps.length=0;$('lapList').replaceChildren();shock=cool=0;debris=[];sparks.count=0;$('msg').textContent=hint();window.cgTutorial?.onReset()}
 reset();
 function sound(){
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
  audio=new AudioContext();motor=crearMotor(audio,active)
 }
 onkeydown=e=>{
@@ -5424,8 +5424,8 @@ document.querySelectorAll('#horarios button').forEach((b,t)=>b.onclick=()=>{chan
 addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key))changeMode(+e.key-1);if(ready&&e.key==='Escape'){if(workshop.editing())workshop.finish(false);else options(!paused)}});
 let orbit=.43,drag=false,dragX;
 let surfaceView=renderer.domElement;
-surfaceView.onpointerdown=e=>{if(lobby||paused)return;drag=e.pointerId;dragX=pointerX(e);surfaceView.setPointerCapture(drag)};
-surfaceView.onpointermove=e=>{if(drag===e.pointerId){let nx=pointerX(e);orbit-=(nx-dragX)*.007;dragX=nx}};
+surfaceView.onpointerdown=e=>{if(lobby||paused)return;drag=e.pointerId;dragX=e.clientX;surfaceView.setPointerCapture(drag)};
+surfaceView.onpointermove=e=>{if(drag===e.pointerId){orbit-=(e.clientX-dragX)*.007;dragX=e.clientX}};
 surfaceView.onlostpointercapture=()=>drag=false;
 let lobby=true;document.body.classList.add('lobby');
 const room=new T.Scene(),eye=new T.PerspectiveCamera(35,1,.05,50);
@@ -5540,11 +5540,11 @@ window.addEventListener('resize',invalidateView);
 document.addEventListener('visibilitychange',invalidateView);
 renderer.domElement.addEventListener('webglcontextrestored',invalidateView);
 function frame(now){
- if(lobby){restingView='';last=now;if(ready&&!document.hidden){
+ if(lobby){restingView='';last=now;if(ready&&!document.hidden&&!mustRotate.matches){
  const detail=workshop.editing()&&part!=='paint'?part:'';
  if(detail!==detailView){detailView=detail;stillFrames=0}
  if(!detail||stillFrames++<70)showroom(now)
- }requestAnimationFrame(frame);return}if(paused||document.hidden){last=now;requestAnimationFrame(frame);return}if(started)time+=(now-last)/1000;let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){physics(1/120);acc-=1/120}
+ }requestAnimationFrame(frame);return}if(paused||document.hidden||mustRotate.matches){last=now;requestAnimationFrame(frame);return}if(started)time+=(now-last)/1000;let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;while(acc>=1/120){physics(1/120);acc-=1/120}
  if(motor)motor.update(rpm,Math.abs(u),!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),gear,hood,mute);
  // Al esperar la salida, conserva el fotograma hasta que cambie la vista.
  if(!started&&progress===1&&!shock&&!debris.length&&timeMode<3&&introT>=1){

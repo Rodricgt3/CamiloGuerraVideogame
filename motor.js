@@ -14,6 +14,7 @@ const vocesMotor={
  carreragt:[10,8400,158,920,.34,.00,1.04],
  p918:    [8,9150,138,860,.44,.18,1.01],
  mclaren: [8,8500,126,760,.48,.85,.98],
+ mustang: [8,7250,96,510,.86,.28,1.07],
  tesla:   [0,0,100,470,0,0,.82]
 };
 
@@ -81,7 +82,7 @@ function crearMotor(ctx,key){
    const v=Math.min(1,speed/80),r=Math.max(0,Math.min(1,(rpm-950)/8050));
    const shift=Math.exp(-(now-cut)*19),lift=Math.exp(-(now-release)*6);
    const load=gas?1-shift*.88:0;
-   const rev=880+(limit-880)*r+11*Math.sin(now*5.1)+7*Math.sin(now*13.3);
+   const rev=cyl?(880+(limit-880)*r+11*Math.sin(now*5.1)+7*Math.sin(now*13.3)):(1000+v*6800);
    const coverage=recorded?.update(rev,load,shift,lift,now)||0;
    set(synth.gain,1-.78*coverage,.045);
    set(engine.playbackRate,cyl?rev/base:.45+v*4.6,.035);
@@ -92,7 +93,7 @@ function crearMotor(ctx,key){
    set(turbine.frequency,1050+1750*(cyl?r:v));
    set(spool.gain,turbo*(load*r*.4+lift*.64));
    set(cabin.frequency,hood?1700:4200);
-   set(out.gain,mute?0:level*.72*(cyl?.78+.45*r:1),.017)
+   set(out.gain,mute?0:level*.72*(cyl?.78+.45*r:.85+.4*v),.017)
  }
  return {update,ready:recorded?.ready,dispose(){recorded?.dispose();for(const s of sources)s.stop();out.disconnect()}}
 }
@@ -100,7 +101,7 @@ function crearMotor(ctx,key){
 // Solo se mantiene en memoria el banco del coche actual.
 const muestrasMotor={porsche:'gt3rs',gt3r:'gt3rs',rexy:'gt3rs',turbo:'turbos',
  audi:'audi',sf90:'sf90',c8:'c8',jesko:'765lt',apollo:'svj',revuelto:'svj',
- carreragt:'temerario',p918:'sf90',mclaren:'765lt'};
+ carreragt:'carreragt',p918:'p918',mclaren:'mclaren650s',mustang:'mustang',tesla:'tesla'};
 function grabacion(ctx,key,dest){
  const id=muestrasMotor[key];
  if(!id||typeof bancos==='undefined')return null;

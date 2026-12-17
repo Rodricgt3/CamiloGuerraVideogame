@@ -1,7 +1,6 @@
 // Se interceptan los gestos del circuito, dejando los selectores nativos del garaje.
 (()=>{
- const syncOrient=()=>{const cw=document.documentElement.clientWidth,ch=document.documentElement.clientHeight,land=matchMedia('(pointer:coarse)').matches&&ch>cw;document.documentElement.classList.toggle('auto-land',land);const w=land?ch:cw,h=land?cw:ch;document.documentElement.style.setProperty('--vw',(w/100)+'px');document.documentElement.style.setProperty('--vh',(h/100)+'px')};
- syncOrient();addEventListener('resize',syncOrient);
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
  const lock=e=>{if(e.cancelable)e.preventDefault()};
  const race=document.getElementById('drive');
@@ -9,28 +8,43 @@
  for(const name of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(name,lock,{passive:false});
  document.addEventListener('touchmove',e=>{if(e.touches.length>1)lock(e)},{passive:false});
  const loading=document.getElementById('loading');
- const slides=[...document.querySelectorAll('#introReel img')];
- const introAudio=document.getElementById('introAudio');
- const soundBtn=document.getElementById('introSound');
+ const reel=document.getElementById('introReel');
+ const posters=['loading/load1.jpg','loading/load2.jpg','loading/load3.jpg'];
+ // Shuffle posters randomly so every launch starts on a random hyperrealistic loading screen
+ for(let i=posters.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[posters[i],posters[j]]=[posters[j],posters[i]]}
+ const slides=posters.map((src,i)=>{const img=document.createElement('img');img.src=src;img.alt='';if(i===0)img.className='on';reel?.appendChild(img);return img});
  const introStart=performance.now();
- let slideIdx=0,introEnded=false;
+ let slideIdx=0,introEnded=false,introCtx,introSrc,introGain;
  const reelTimer=slides.length>1?setInterval(()=>{
   if(introEnded)return;
   slides[slideIdx].classList.remove('on');
   slideIdx=(slideIdx+1)%slides.length;
   slides[slideIdx].classList.add('on');
- },680):null;
- const unlockMusic=()=>{
-  if(introEnded||!introAudio)return;
-  introAudio.volume=.85;
-  introAudio.play().then(()=>{if(soundBtn)soundBtn.hidden=true}).catch(()=>{if(soundBtn)soundBtn.hidden=false});
+ },1350):null;
+ const introWav=fetch('sonidos/intro.wav').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+ const unlockMusic=async()=>{
+  if(introEnded||introSrc||!window.AudioContext)return;
+  try{
+   if(navigator.audioSession)navigator.audioSession.type='ambient';
+   introCtx??=new AudioContext();
+   if(introCtx.state==='suspended')await introCtx.resume();
+   const buf=await introWav;
+   if(!buf||introEnded||introSrc)return;
+   const decoded=await introCtx.decodeAudioData(buf.slice(0));
+   if(introEnded)return;
+   introGain=introCtx.createGain();
+   introGain.gain.value=.55;
+   introGain.connect(introCtx.destination);
+   introSrc=introCtx.createBufferSource();
+   introSrc.buffer=decoded;
+   introSrc.connect(introGain);
+   introSrc.start();
+  }catch{}
  };
- if(introAudio){
-  unlockMusic();
-  if(soundBtn)soundBtn.onclick=e=>{e.stopPropagation();unlockMusic()};
-  addEventListener('pointerdown',unlockMusic,{once:true});
-  addEventListener('keydown',unlockMusic,{once:true});
- }
+ unlockMusic();
+ addEventListener('touchstart',unlockMusic,{once:true,passive:true});
+ addEventListener('pointerdown',unlockMusic,{once:true});
+ addEventListener('keydown',unlockMusic,{once:true});
  window.finishLoading=()=>{
   if(introEnded){loading.classList.add('fade');return}
   const wait=Math.max(0,3400-(performance.now()-introStart));
@@ -38,17 +52,18 @@
    introEnded=true;
    clearInterval(reelTimer);
    loading.classList.add('fade');
-   if(introAudio&&!introAudio.paused){
-    let v=introAudio.volume;
-    const fadeOut=setInterval(()=>{
-     v=Math.max(0,v-.14);introAudio.volume=v;
-     if(v<=0){clearInterval(fadeOut);introAudio.pause()}
-    },45);
+   if(introCtx&&introGain){
+    try{
+     const t=introCtx.currentTime;
+     introGain.gain.setValueAtTime(introGain.gain.value,t);
+     introGain.gain.linearRampToValueAtTime(0,t+.38);
+     setTimeout(()=>{try{introSrc?.stop();introCtx?.close()}catch{}},420);
+    }catch{}
    }
    setTimeout(()=>loading.classList.add('intro-done'),460);
   },wait);
  };
  window.stage=(n,msg)=>{loading.querySelector('progress').value=n;loading.querySelector('p').textContent=msg};
- window.loadingError=()=>{introEnded=true;clearInterval(reelTimer);introAudio?.pause();loading.classList.remove('fade');stage(0,'No se pudo cargar el juego. Comprueba tu conexión.');loading.querySelector('a').hidden=false};
+ window.loadingError=()=>{introEnded=true;clearInterval(reelTimer);try{introSrc?.stop();introCtx?.close()}catch{};loading.classList.remove('fade');stage(0,'No se pudo cargar el juego. Comprueba tu conexión.');loading.querySelector('a').hidden=false};
  window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')loadingError()},true);
 })();
