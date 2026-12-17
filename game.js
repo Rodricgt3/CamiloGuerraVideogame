@@ -5584,5 +5584,5 @@ prewarmRace();
 showroom(performance.now());
 setTimeout(flota.start,1200);
 stage(100,'LISTO');
-requestAnimationFrame(now=>{frame(now);requestAnimationFrame(()=>$('loading').classList.add('fade'))});
+requestAnimationFrame(now=>{frame(now);requestAnimationFrame(()=>window.finishLoading?window.finishLoading():$('loading').classList.add('fade'))});
 })().catch(e=>{loadingError();console.error(e)})

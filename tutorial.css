@@ -775,7 +775,7 @@ html.auto-land #home {
   --bar: clamp(42px, calc(10 * var(--vh)), 92px);
 }
 
-html.auto-land #loading img {
+html.auto-land #loading img.brand-logo {
   width: min(calc(65 * var(--vh)), calc(72 * var(--vw)), 380px);
 }
 
@@ -813,4 +813,89 @@ html.auto-land #options[data-panel="prefs"] {
 html.auto-land #options[data-panel="garage"] {
   --row: clamp(56px, calc(16 * var(--vh)), 138px);
   --side: clamp(150px, calc(22 * var(--vw)), 328px);
+}
+
+/* Loading Intro Video Reel & Music */
+#loading {
+  overflow: hidden;
+}
+
+#loading > :not(#introReel) {
+  position: relative;
+  z-index: 2;
+}
+
+#loading.intro-done #introReel,
+#loading.intro-done #introSound {
+  display: none !important;
+}
+
+#introReel {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #05080f;
+  pointer-events: none;
+}
+
+#introReel:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at center, rgba(6, 10, 18, 0.36) 0%, rgba(5, 8, 15, 0.86) 72%),
+    linear-gradient(180deg, rgba(4, 7, 13, 0.72) 0%, transparent 25%, transparent 72%, rgba(4, 7, 13, 0.85) 100%);
+}
+
+#introReel img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover;
+  mix-blend-mode: normal !important;
+  margin: 0 !important;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.42s ease;
+}
+
+#introReel img.on {
+  opacity: 0.72;
+  animation: cgReelZoom 1.2s ease-out forwards;
+}
+
+@keyframes cgReelZoom {
+  from { transform: scale(1.04) translateX(-1%); }
+  to { transform: scale(1.16) translateX(1.2%); }
+}
+
+#loading img.brand-logo {
+  width: min(65dvh, 72vw, 380px);
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.85));
+}
+
+#loading b {
+  letter-spacing: 5px;
+  font-size: 11px;
+  color: var(--cg-volt);
+  margin-top: -2px;
+}
+
+#introSound {
+  margin-top: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(11, 19, 32, 0.82);
+  border: 1px solid rgba(203, 255, 57, 0.45);
+  color: var(--cg-volt);
+  font: 800 10.5px Arial, sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  pointer-events: auto;
 }
