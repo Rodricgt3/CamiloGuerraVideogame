@@ -63,3 +63,33 @@ body.competicion #timing>div:not(:first-child){display:none}
 body.competicion #orden label{color:inherit}
 #orden>div{box-sizing:border-box}
 #gpTitle{text-shadow:0 2px 6px #07142e}
+/* Desmontar el HUD completo durante las dos cámaras y el resultado. */
+body:is(.previa,.finalGP) :is(aside,#map,#toolbar,#drive,#timing,#dash,#damage,#controlsHud,#tutorial,#history,#msg,#fullNote){display:none!important}
+body.finalGP #gp{isolation:isolate;z-index:50;background:#050a14}
+body.finalGP.filmGP #gp{background:linear-gradient(transparent 68%,#060c1a9c)}
+body.finalGP #finishGP:not([hidden]){background:radial-gradient(ellipse at top,#184469,#040915)}
+body.competicion:not(.previa):not(.finalGP) aside #map{left:calc(max(14px,env(safe-area-inset-left)) + clamp(139px,19vw,222px))}
+@media(max-width:740px){body.competicion aside #map{width:72px}}
+#modePanel{width:min(86vw,800px);padding:clamp(12px,3vh,26px);max-height:84dvh;overflow:auto;touch-action:pan-y}
+.titleModes,#npcLevel{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.titleModes h2{font:italic 900 clamp(19px,4vh,34px) Arial;margin:0}
+#modeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2vh 0}
+#modeGrid button{position:relative;background:linear-gradient(125deg,#1e3751,#11233b);color:#c8d5e7;text-align:left;font:500 clamp(11px,1.4vw,15px)/1.25 Arial;border:2px solid transparent;padding:clamp(9px,2.5vh,20px)}
+#modeGrid button:first-child{grid-column:span 2;background:linear-gradient(115deg,#154c74,#0a243ee6),url(autos/jesko.jpg) center 60%/cover}
+#modeGrid b{display:block;margin-bottom:4px;color:white;letter-spacing:0;font:italic 900 clamp(14px,2vw,23px) Arial}
+#modeGrid [aria-pressed=true]{border-color:#68eaff}
+#modeGrid [aria-pressed=true] b:after{content:' ✓';color:#68eaff}
+#npcLevel{font-size:14px}
+#quickLevel{padding:8px 15px;background:#12243b;color:white;border-radius:7px;border:1px solid #43ccff;font-size:16px}
+@media(orientation:portrait){#modeGrid{grid-template-columns:1fr}#modeGrid button:first-child{grid-column:auto}}
+#modeScore{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));pointer-events:none;z-index:3;background:#071121d9;padding:7px 10px;border-left:3px solid #5fe7ff;width:clamp(116px,18vw,208px);font:700 clamp(10px,1.24vw,14px) Arial;letter-spacing:0}
+#modeValue{font:italic 900 clamp(15px,2vw,26px) Arial;margin:4px 0;color:#fff}
+#modeName{color:#6ce4ff}#modeHelp{color:#ffde78;line-height:1.23}
+body:is(.lobby,.finalGP,.previa) #modeScore,body:has(#options:not([hidden])) #modeScore,body.soloGP aside :is(#history,#lap,#timing,#msg),body.soloGP #msg{display:none!important}
+body.soloGP aside #map{top:8px;left:calc(max(12px,env(safe-area-inset-left)) + clamp(143px,19vw,238px));width:min(14vw,26vh);bottom:auto}
+body.sliding #drive #drift svg{display:none}
+body.sliding #drive #drift:after{content:'DRIFT';font:900 10px Arial;color:white}
+body.sliding #drive #drift.down{background:#ff7e22!important}
+#ghostTag{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-100%);color:#89f4ff;background:#041931de;font:900 clamp(9px,1.1vw,14px) Arial;letter-spacing:.03em;padding:5px 8px;border-bottom:2px solid #39d8ff;border-radius:4px;white-space:nowrap}
+body.lobby #ghostTag,body:has(#options:not([hidden])) #ghostTag{display:none}
+#home #list #nombreModo{white-space:normal;line-height:1.02}

@@ -66,3 +66,12 @@ El catálogo guarda los GLB en Cache Storage sobre HTTPS cuando hay espacio y el
 En Modo → Conducción selecciona Contra NPC y la dificultad. Una vuelta contra tres rivales. Saltar, Intro o Espacio omiten la presentación. El orden se calcula por avance acumulado, con tiempos de meta en el reloj de simulación. Al terminar el jugador, se simula el resto de los rivales hasta meta. La revancha vuelve a sortear la parrilla.
 
 Pausa → Conducción → Desgaste visual por choques activa las marcas sin cambiar las físicas. Se borran al reiniciar o desactivar la opción.
+
+### Selector de modos
+
+Desde Modo, selecciona directamente una de las cinco tarjetas. Elige la dificultad antes de pulsar Contra NPC. Para limitar el trabajo por fotograma, los rivales salen del grupo Jesko, Revuelto, McLaren 650S y Huracán Sterrato. La revancha conserva los modelos y cambia los acabados.
+
+- Contrarreloj muestra una guía azul hasta que completes la primera vuelta. Guarda el fantasma más rápido de ese auto y pista en este navegador. Los récords antiguos sin trayectoria requieren una vuelta nueva.
+- Drift puntúa el deslizamiento lateral en curva por encima de 20 km/h. Usa el botón DRIFT o Espacio al girar. Acelera al soltarlo para continuar.
+- Aceleración mide el tiempo desde la salida hasta los 120 metros. Modo libre no registra tiempos.
+- El desgaste visual está activo inicialmente y respeta la preferencia guardada.
