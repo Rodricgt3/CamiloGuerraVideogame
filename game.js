@@ -4674,7 +4674,7 @@ return GLTFLoader})();
 const T=THREE, V=(...a)=>new T.Vector3(...a), $=id=>document.getElementById(id), pi=Math.PI,
 clamp=(a,b,c)=>Math.max(b,Math.min(a,c)), mix=T.MathUtils.lerp;
 let seed=517,rand=()=> (seed=seed*16807%2147483647)/2147483647;
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(63,1,.05,1500),
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(63,1,.18,1500),
 renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -4939,6 +4939,7 @@ async function buildCar(buffer,keyName){
  }
  if([8,29,30].includes(id)){m.color.setHex(0x26303a);m.roughness=.29;m.metalness=.62;finishes.add(m)}
  if(id===17){m.roughness=.17;m.metalness=.88;finishes.add(m)}
+ if(id===27){m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-3}
  }
  if(id===info.glass){m.transmission=0;m.transparent=true;m.opacity=.36;m.depthWrite=false;m.color.setHex(0x264051);m.side=T.FrontSide}
  if(id===info.tail)tail=m;if(id===info.tail&&(audi||keyName==="porsche")){m.transmission=0;m.opacity=.86;m.color.setHex(0x730302)}
@@ -5081,15 +5082,26 @@ function moveStick(e){
  stick.classList.add('steering');
  analog=Math.sign(t)*Math.pow(Math.max(0,(Math.abs(t)-.035)/.965),1.12);
  $('knob').style.transform='translateX('+span*t+'px)'}
-stick.onpointerdown=e=>{if(stickID!==null)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)};
+function releasePointer(pid){
+ if(pid===stickID)center();
+ for(let id of ['throttle','stop','drift']){
+  if(held[id]===pid){delete held[id];$(id).classList.remove('down')}
+ }
+}
+stick.onpointerdown=e=>{if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch{}moveStick(e)};
 stick.onpointermove=moveStick;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===stickID)center()};
 for(let id of ['throttle','stop','drift']){
- let b=$(id);b.onpointerdown=e=>{if(!ready||paused||held[id]!=null)return;if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('down')};
+ let b=$(id);b.onpointerdown=e=>{if(!ready||paused)return;if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('down')};
  if(id==='stop')b.onpointermove=moveStick;
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(id==='stop'&&stickID===e.pointerId)center();if(held[id]===e.pointerId){delete held[id];b.classList.remove('down')}}}
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>releasePointer(e.pointerId)}
+addEventListener('pointerup',e=>releasePointer(e.pointerId));
+addEventListener('pointercancel',e=>releasePointer(e.pointerId));
+addEventListener('touchend',e=>{if(e.touches.length===0)releaseAll()},{passive:true});
+addEventListener('touchcancel',e=>{if(e.touches.length===0)releaseAll()},{passive:true});
 function options(open){$("options").dataset.panel="prefs";releaseAll();paused=open;$('options').hidden=!open;if(open)audio?.suspend();else{last=performance.now();audio?.resume()}window.cgTutorial?.onPause(open)}
 $('setup').onclick=()=>options(!paused);$('done').onclick=()=>workshop.editing()?workshop.finish(true):options(false);
 $('cam').onclick=()=>hood=!hood;$('restart').onclick=()=>{releaseAll();reset();orbit=.43};
+if($('restartRace'))$('restartRace').onclick=()=>{options(false);releaseAll();reset();orbit=.43};
 $('audioBtn').onclick=()=>{enableAudio();mute=!mute;$('audioBtn').firstChild.nodeValue=mute?'Silencio':'Audio';$('audioBtn').classList.toggle('muted',mute)};
 addEventListener('blur',releaseAll);addEventListener('resize',releaseAll);
 document.addEventListener('visibilitychange',()=>{releaseAll();last=performance.now()});
