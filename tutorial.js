@@ -188,11 +188,12 @@
           ['Acelerar', 'Pedal derecho (GAS)'],
           ['Girar', 'Desliza el volante o el freno'],
           ['Freno y reversa', 'Mantén FRENO / R'],
-          ['Freno de mano', 'Botón violeta'],
+          ['Launch Control (1 uso)', 'Botón morado LAUNCH (2.5s)'],
           ['Cámara / Reiniciar', 'Barra superior / ↻'],
         ]
       : [
           ['Conducir', 'W A S D  o  ↑ ↓ ← →'],
+          ['Launch Control (1 uso)', 'L o Shift (2.5s)'],
           ['Freno de mano', 'Espacio'],
           ['Cámara (Capó)', 'C'],
           ['Mirar alrededor', 'Arrastrar ratón'],
@@ -213,6 +214,7 @@
     KeyS: 'S', ArrowDown: 'S',
     KeyD: 'D', ArrowRight: 'D',
     Space: 'SPACE',
+    ShiftLeft: 'SHIFT', ShiftRight: 'SHIFT', KeyL: 'SHIFT',
     KeyC: 'C',
     KeyR: 'R',
     KeyM: 'M',

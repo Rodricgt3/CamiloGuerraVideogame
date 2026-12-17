@@ -62,3 +62,5 @@ body:has(#options:not([hidden])) #drive,body:has(#options:not([hidden])) #toolba
 }
 @media (display-mode:standalone),(display-mode:fullscreen){#toolbar #full{display:none}}
 :fullscreen #toolbar #full{display:flex}
+#drive #drift.boosting{background:linear-gradient(135deg,#00e5ff,#cbff39)!important;color:#08121a!important;border-color:#fff!important;box-shadow:0 0 22px #39e5ff,0 0 40px #cbff39aa!important;transform:scale(1.08)}
+#drive #drift.used{opacity:.32;filter:grayscale(.85);box-shadow:none!important}

@@ -1,4 +1,4 @@
-const CORE = 'rodricgt3-core-v1';
+const CORE = 'rodricgt3-core-v2';
 const AUTO_CACHE = 'cg-autos-1';
 const ASSETS = [
  './',
@@ -99,27 +99,27 @@ self.addEventListener('fetch', event => {
  if (url.origin !== self.location.origin) return;
 
  const isGlb = url.pathname.endsWith('.glb') && url.pathname.includes('/models/');
+ if (req.mode === 'navigate') {
+  event.respondWith(
+   fetch(req).then(res => {
+    if (res && res.ok) {
+     const copy = res.clone();
+     event.waitUntil(caches.open(CORE).then(c => c.put(req, copy)).catch(() => {}));
+    }
+    return res;
+   }).catch(() => caches.match(req, { ignoreSearch: true }).then(h => h || caches.match('./juego.html', { ignoreSearch: true })))
+  );
+  return;
+ }
  event.respondWith(
   caches.match(req, { ignoreSearch: true }).then(hit => {
-   if (hit) {
-    // Refresca HTML/JS/CSS en segundo plano cuando haya red
-    if (!isGlb && (req.mode === 'navigate' || /\.(html|js|css|webmanifest)$/i.test(url.pathname))) {
-     event.waitUntil(
-      fetch(req).then(res => {
-       if (res && res.ok) return caches.open(CORE).then(c => c.put(req, res.clone()));
-      }).catch(() => {})
-     );
-    }
-    return hit;
-   }
+   if (hit) return hit;
    return fetch(req).then(res => {
     if (res && res.ok && !isGlb) {
      const copy = res.clone();
      event.waitUntil(caches.open(CORE).then(c => c.put(req, copy)).catch(() => {}));
     }
     return res;
-   }).catch(() => {
-    if (req.mode === 'navigate') return caches.match('./juego.html', { ignoreSearch: true });
    });
   })
  );

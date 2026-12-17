@@ -90,6 +90,43 @@
   },wait);
  };
  window.stage=(n,msg)=>{loading.querySelector('progress').value=n;loading.querySelector('p').textContent=msg};
+ let uiCtx=null;
+ function uiTone(type='tap'){
+  if(!window.AudioContext||document.getElementById('audioBtn')?.classList.contains('muted'))return;
+  try{
+   if(navigator.audioSession)navigator.audioSession.type='ambient';
+   uiCtx??=new AudioContext();
+   if(uiCtx.state==='suspended')uiCtx.resume().catch(()=>{});
+   const t=uiCtx.currentTime,g=uiCtx.createGain(),o=uiCtx.createOscillator();
+   o.connect(g);g.connect(uiCtx.destination);
+   if(type==='go'){
+    o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(820,t+.065);
+    g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.085);
+    o.start(t);o.stop(t+.09);
+   }else if(type==='back'){
+    o.type='sine';o.frequency.setValueAtTime(430,t);o.frequency.exponentialRampToValueAtTime(290,t+.055);
+    g.gain.setValueAtTime(.075,t);g.gain.exponentialRampToValueAtTime(.001,t+.065);
+    o.start(t);o.stop(t+.07);
+   }else if(type==='tick'){
+    o.type='sine';o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(460,t+.028);
+    g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);
+    o.start(t);o.stop(t+.04);
+   }else{
+    o.type='triangle';o.frequency.setValueAtTime(540,t);o.frequency.exponentialRampToValueAtTime(660,t+.038);
+    g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.048);
+    o.start(t);o.stop(t+.055);
+   }
+  }catch{}
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('button,a#guide');
+  if(!b||b.disabled||b.closest('#drive'))return;
+  const id=b.id;
+  if(id==='play'||id==='elegir'||id==='done'||id==='ctrlSave')uiTone('go');
+  else if(id==='cerrar'||id==='menuReturn'||id==='closeStudio'||id==='ctrlReset'||id==='tutSkip')uiTone('back');
+  else if(b.closest('#optTabs,#choices,#horarios,#colors,#parts,#sensPresets,#fichas,#circuitos'))uiTone('tick');
+  else uiTone('tap');
+ },true);
  window.loadingError=()=>{introEnded=true;clearInterval(reelTimer);try{introSrc?.stop();introCtx?.close()}catch{};loading.classList.remove('fade');stage(0,'No se pudo cargar el juego. Comprueba tu conexión.');loading.querySelector('a').hidden=false};
  window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')loadingError()},true);
 })();

@@ -5262,11 +5262,28 @@ function exitCtrlEditor(save){
  if(editorWasLobby){options(true);$('options').dataset.panel='prefs'}else options(false);
 }
 if($('editCtrlBtn'))$('editCtrlBtn').onclick=enterCtrlEditor;
+if($('editCtrlBtnDrive'))$('editCtrlBtnDrive').onclick=enterCtrlEditor;
 if($('ctrlSave'))$('ctrlSave').onclick=()=>exitCtrlEditor(true);
 if($('ctrlReset'))$('ctrlReset').onclick=()=>{try{localStorage.removeItem('cgTouchLayout')}catch{}applyTouchLayout()};
 stick.onpointerdown=e=>{if(editingControls){beginCtrlDrag(stick,e);return}if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;moveStick(e)};
+let launchLeft=1,launchTimer=0,launchSmooth=0;
+function triggerLaunch(){
+ if(!ready||paused||lobby||editingControls||launchLeft<=0||launchTimer>0)return;
+ launchLeft=0;launchTimer=2.5;started=true;$('msg').textContent='';
+ $('drift')?.classList.add('boosting');
+ enableAudio();
+ if(audio&&!mute){
+  try{
+   const b=audio.createBuffer(1,Math.floor(audio.sampleRate*.45),audio.sampleRate),d=b.getChannelData(0);
+   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.28*Math.exp(-i/(audio.sampleRate*.16));
+   const s=audio.createBufferSource(),f=audio.createBiquadFilter();
+   f.type='bandpass';f.frequency.setValueAtTime(420,audio.currentTime);f.frequency.exponentialRampToValueAtTime(2200,audio.currentTime+.35);
+   s.buffer=b;s.connect(f);f.connect(audio.destination);s.start();
+  }catch{}
+ }
+}
 for(let id of ['throttle','stop','drift']){
- let b=$(id);b.onpointerdown=e=>{if(editingControls){beginCtrlDrag(b,e);return}if(!ready||paused)return;if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;b.classList.add('down')};
+ let b=$(id);b.onpointerdown=e=>{if(editingControls){beginCtrlDrag(b,e);return}if(!ready||paused)return;if(id==='drift'){triggerLaunch();return}if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;b.classList.add('down')};
 }
 addEventListener('pointermove',e=>{
  if(editingControls){moveCtrlDrag(e);return}
@@ -5344,6 +5361,7 @@ function collide(next){
 let hood=false,keys={},audio,motor,mute=false;
 function reset(){
  x=pts[0].x;z=pts[0].z;yaw=camYaw=0;u=v=spin=steer=ax=ay=idx=time=checkpoint=bump=0;rpm=950;gear=count=1;started=false;
+ launchLeft=1;launchTimer=0;launchSmooth=0;$('drift')?.classList.remove('used','boosting');
  laps.length=0;$('lapList').replaceChildren();shock=cool=0;debris=[];sparks.count=0;$('msg').textContent=hint();window.cgTutorial?.onReset()}
 reset();
 function sound(){
@@ -5352,13 +5370,15 @@ function sound(){
 }
 onkeydown=e=>{
  if(lobby&&e.key==="Enter"&&!paused&&e.target===document.body)go();if(lobby||!ready||paused||e.repeat)return;keys[e.code]=true;
- if(e.code==='KeyC')hood=!hood;if(e.code==='KeyR'){reset();orbit=-.49};if(e.code==='KeyM')mute=!mute;
+ if(e.code==='KeyC')hood=!hood;if(e.code==='KeyR'){reset();orbit=-.49};if(e.code==='KeyM')mute=!mute;if(e.code==='KeyL'||e.code==='ShiftLeft'||e.code==='ShiftRight')triggerLaunch();
  if(!audio&&window.AudioContext)sound();if(audio)audio.resume()};
 onkeyup=e=>keys[e.code]=false;onblur=()=>{keys={};if(audio)audio.suspend()};
 const stamp=t=>new Date(t*1000).toISOString().slice(14,23);
 function physics(dt){
- let gas=!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back=!!(held.stop!=null||keys.KeyS||keys.ArrowDown),hand=held.drift!=null||!!keys.Space,
+ let gas=!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back=!!(held.stop!=null||keys.KeyS||keys.ArrowDown),hand=!!keys.Space,
  turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ if(launchTimer>0){launchTimer=Math.max(0,launchTimer-dt);if(launchTimer===0){$('drift')?.classList.remove('boosting');$('drift')?.classList.add('used')}}
+ launchSmooth=mix(launchSmooth,launchTimer>0?1:0,1-Math.exp(-dt*(launchTimer>0?18:6)));
  if(stickID!==null)turn=analog;if((gas||back)&&!started){started=true;$('msg').textContent=''}
  if(!started)return;
  let s=side[idx],p=pts[idx],off=(x-p.x)*s.x+(z-p.z)*s.z,edge=Math.abs(off),speed=Math.abs(u);
@@ -5369,10 +5389,10 @@ function physics(dt){
  const ratios=[.96,.69,.52,.416,.342,.29,.25];
  if(speed*ratios[gear-1]>21.8&&gear<7)gear++;
  if(speed*ratios[gear-1]<13&&gear>1)gear--;
- rpm=mix(rpm,clamp(900+speed*ratios[gear-1]*367+(gas?420:0),920,9000),dt*15);
- let force=gas?spec.accel*Math.min(1,26/(speed+.1)):back?-4:0;
+ rpm=mix(rpm,clamp(900+speed*ratios[gear-1]*367+(gas||launchTimer>0?420:0)+(launchSmooth*650),920,9000),dt*15);
+ let force=(gas||launchTimer>0)?spec.accel*Math.min(1,26/(speed+.1))*(1+.72*launchSmooth):back?-4:0;
  if(brake)force=-Math.sign(u)*Math.min(speed/dt,hand?6:13);
- else if(!gas&&!back)force=-Math.sign(u)*Math.min(speed/dt,1.4);
+ else if(!gas&&!back&&launchTimer<=0)force=-Math.sign(u)*Math.min(speed/dt,1.4);
  force-=u*(.013+.00073*speed+(edge>6.85?.66:0));
  let grip=edge>6.85?6:spec.grip,load=clamp(.466-ax*.006,.39,.54),den=Math.max(4,speed),
  front=grip*load*Math.tanh(12*(steer*u-v-spin*(audi?1.54:1.43))/den),
@@ -5384,7 +5404,7 @@ function physics(dt){
  let goal=clamp(u*Math.tan(steer)/spec.axle,-grip/den,grip/den);
  spin=mix(spin,goal,1-Math.exp(-dt*(Math.abs(turn)<.05?3.5:2.25)))}
  v+=dt*(front+rear-u*spin-v*(.65+Math.max(0,5-speed)));
- u=clamp(u+dt*(force+v*spin),-10,spec.limit);
+ u=clamp(u+dt*(force+v*spin),-10,spec.limit*(1+.14*launchSmooth));
  ax=mix(ax,force,dt*8);ay=mix(ay,front+rear,dt*8);yaw+=spin*dt;
  x+=(u*Math.sin(yaw)+v*Math.cos(yaw))*dt;z+=(-u*Math.cos(yaw)+v*Math.sin(yaw))*dt;
  let next=idx,dist=Infinity;
@@ -5705,14 +5725,15 @@ function frame(now){
  restingView=view
  }else restingView='';
  car.position.set(x,0,z);car.rotation.set(0,-yaw,0);
- body.rotation.x=-ax*.004;body.rotation.z=ay*.005;body.position.y=bump*.55;
+ body.rotation.x=-ax*.004-launchSmooth*.026;body.rotation.z=ay*.005;body.position.y=bump*.55;
  if(tail)tail.emissive.setHex(0xff0011).multiplyScalar(brake?8:timeMode>=2?2.5:.42);
  for(let w of wheels){w.hub.rotation.y=w.z<0?-steer:0;w.hub.position.y=w.y+Math.max(0,bump)}
  sun.target.position.copy(car.position);sun.position.copy(car.position).add(lightDir);
  camYaw=mix(camYaw,yaw,1-Math.exp(-dt*8));
  const f=Math.abs(u)/80,a=hood?yaw:camYaw+orbit;
  if(started&&!drag)orbit*=Math.exp(-dt*4);
- camera.position.set(x,hood?(spec.height*.96)+bump:spec.height+.3+f*1.17,z).addScaledVector(V(Math.sin(a),0,-Math.cos(a)),hood?(audi?.85:.68):-spec.length*1.275-f);
+ const launchKick=launchSmooth*(.38+.35*Math.sin(Math.min(1,(2.5-launchTimer)*4)*pi));
+ camera.position.set(x,hood?(spec.height*.96)+bump:spec.height+.3+f*1.17,z).addScaledVector(V(Math.sin(a),0,-Math.cos(a)),hood?(audi?.85:.68):-spec.length*1.275-f-launchKick);
  camera.lookAt(x+Math.sin(a)*12,(hood?.47:mix(-.75,.55,Math.min(1,Math.abs(u)/14))),z-Math.cos(a)*12);
  if(introT<1){
   if(started||drag)introT=1;
@@ -5726,7 +5747,7 @@ function frame(now){
    camera.lookAt(flyTarget);
   }
  }
- camera.fov=(hood?73:48)+f*22;camera.updateProjectionMatrix();fx.uniforms.velocity.value=f;
+ camera.fov=(hood?73:48)+f*22+launchSmooth*11;camera.updateProjectionMatrix();fx.uniforms.velocity.value=Math.min(1.45,f+launchSmooth*.68);
  effects(dt);weatherFX(dt);gust(dt);hud();puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);requestAnimationFrame(frame)}
 installVehicle(await buildCar(glb,active),active);glb=null;
 
