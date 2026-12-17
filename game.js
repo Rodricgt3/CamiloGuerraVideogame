@@ -5203,6 +5203,7 @@ function center(){stick.classList.remove('steering');stickID=null;analog=0;$('kn
 const rear=$('rear');
 let rearPointer=null;
 rear.onpointerdown=e=>{
+ if(editingControls){beginCtrlDrag(rear,e);return}
  if(paused||lobby||rearPointer!==null)return;
  e.preventDefault();rear.setPointerCapture(e.pointerId);rearPointer=e.pointerId
 };
@@ -5223,7 +5224,7 @@ function releasePointer(pid){
  }
 }
 let editingControls=false,dragCtrl=null,dragCtrlPID=null,dragOffX=0,dragOffY=0,editorWasLobby=false;
-const touchCtrlIds=['stick','throttle','stop','drift'];
+const touchCtrlIds=['stick','throttle','stop','drift','rear'];
 function applyTouchLayout(){
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem('cgTouchLayout')||'null')}catch{}
@@ -5231,16 +5232,20 @@ function applyTouchLayout(){
   const el=$(id);if(!el)continue;
   const pos=saved?.[id];
   if(pos&&typeof pos.x==='number'&&typeof pos.y==='number'){
-   el.style.left=clamp(pos.x,1,90)+'%';
-   el.style.top=clamp(pos.y,1,90)+'%';
+   el.classList.add('placed');
+   el.style.left=clamp(pos.x,0,id==='rear'?100:90)+'%';
+   el.style.top=clamp(pos.y,0,id==='rear'?100:90)+'%';
    el.style.right='auto';el.style.bottom='auto';
   }else{
+   el.classList.remove('placed');
    el.style.left=el.style.top=el.style.right=el.style.bottom='';
   }
  }
 }
 applyTouchLayout();
 function beginCtrlDrag(el,e){
+ if(dragCtrl)return;
+ e.preventDefault();el.setPointerCapture(e.pointerId);
  const r=el.getBoundingClientRect();
  dragCtrl=el;dragCtrlPID=e.pointerId;dragOffX=e.clientX-r.left;dragOffY=e.clientY-r.top;
  el.classList.add('dragging');
@@ -5250,6 +5255,7 @@ function moveCtrlDrag(e){
  const r=dragCtrl.getBoundingClientRect();
  const nx=clamp(e.clientX-dragOffX,8,Math.max(8,innerWidth-r.width-8));
  const ny=clamp(e.clientY-dragOffY,8,Math.max(8,innerHeight-r.height-8));
+ dragCtrl.classList.add('placed');
  dragCtrl.style.left=(nx/Math.max(1,innerWidth)*100).toFixed(2)+'%';
  dragCtrl.style.top=(ny/Math.max(1,innerHeight)*100).toFixed(2)+'%';
  dragCtrl.style.right='auto';dragCtrl.style.bottom='auto';
@@ -5548,7 +5554,7 @@ function spawnRivals(){
    x=pts[idx].x+side[idx].x*r.lane;z=pts[idx].z+side[idx].z*r.lane;
    yaw=camYaw=Math.atan2(tang[idx].x,-tang[idx].z);return
   }
-  r.speed=0;r.factor=[.72,.92,1.13][gridLevel]-i*.046;r.power=[5.3,7.7,9.6][gridLevel]-i*.42;
+  r.speed=0;r.factor=([.72,.92,1.13][gridLevel]-i*.046)*1.04;r.power=([5.3,7.7,9.6][gridLevel]-i*.42)*1.04;
   const tint=(h,s,l)=>'#'+new T.Color().setHSL(h,s,l,T.SRGBColorSpace).getHexString();
   const scheme=[tint(hue+i/3,.68+Math.random()*.32,.36+Math.random()*.26),tint(Math.random(),Math.random()*.6,.16+Math.random()*.65),tint(Math.random(),.8,.42)];
   r.team=scheme[0];

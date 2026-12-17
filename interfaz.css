@@ -101,3 +101,14 @@ body #home #list{grid-template-columns:1fr 1fr 1.4fr!important;grid-template-row
 #modePanel #launchRace{background:linear-gradient(115deg,#ffe47e,#ffad19);color:#151921;padding:0 4%;height:clamp(40px,7dvh,62px);border:0;border-radius:8px;font:bold clamp(14px,2vw,21px) system-ui;margin-left:auto}
 @media(max-height:420px){#modePanel #modeGrid button svg,#modePanel #routes small{display:none}#modePanel #routes svg{height:32px}#modePanel #closeModes{min-height:30px}}
 @media(orientation:portrait){#modePanel .config{grid-template-columns:1fr}#modePanel #modeGrid{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}#modePanel #routes svg{float:none;display:block;margin:auto}#modePanel #forecast{grid-template-columns:repeat(3,1fr);grid-auto-flow:row}}
+body.editing-controls #toolbar{display:flex!important;z-index:61;transform:none}
+body.editing-controls #toolbar #rear{visibility:visible!important;pointer-events:auto!important;outline:2px dashed #cbff39;outline-offset:3px;background:#102339dd;border-radius:14px;position:fixed;right:var(--right,16px);top:12px}
+body.editing-controls #toolbar #rear.dragging{outline-style:solid}
+@media (pointer:coarse),(max-height:560px),(max-width:850px){
+ #toolbar #rear.placed{position:fixed;max-width:100vw;max-height:100dvh;background:var(--glass);border-radius:50%;border:1px solid #fff8}
+ #toolbar #rear:active{background:#298affdd}
+}
+/* El desenfoque ancla los botones fijos a la barra en vez de a la pantalla. */
+@media (pointer:coarse),(max-height:560px),(max-width:850px){
+ body #toolbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
