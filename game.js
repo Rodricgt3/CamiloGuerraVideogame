@@ -5406,12 +5406,12 @@ function matchPace(r,level,slot){
  let seconds=0;
  for(const speed of speeds)seconds+=1/speed;
  // El récord solo puede moderar el ritmo. Reservar margen para remontar desde P4.
- const goal=best*[1.18,1.09,1.035][level]/margin+1.5/totalLaps;
+ const goal=best*[1.14,1.05,1.00][level]/margin+1.5/totalLaps;
  r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.35,1):1;
  r.reaction=[.52,.36,.22][level]+slot*.04
 }
-function npcAccel(r,speed){
- return r.power*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
+function npcAccel(r,speed,mult=1){
+ return r.power*mult*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
 }
 let phase='',gridClock=0,raceClock=0,orderKey='',gridLoad=Promise.resolve();
 function showPhase(value){
@@ -5461,16 +5461,30 @@ function advanceNPC(r,dt,clock){
  const boosting=r.boost>0;
  if(boosting)r.boost=Math.max(0,r.boost-dt);
  let target=r.pace[i]*r.factor*(boosting?1.22:1);
+ // Errores humanos poco frecuentes en Experto, más notorios en Fácil/Normal
+ if(!r.errAt)r.errAt=clock+([7,15,32][gridLevel]||15)+Math.random()*12;
+ if(clock>=r.errAt){
+  r.errEnd=clock+.85;r.errAt=clock+([8,16,34][gridLevel]||16)+Math.random()*14;
+  r.targetLane=clamp(r.lane+(Math.random()>.5?3.8:-3.8),-8.2,8.2);
+ }
+ if(r.errEnd&&clock<r.errEnd)target*=.88;
+ // Rebase inteligente y choques físicos reales entre NPCs
  for(const other of rivals){
   if(other===r||other.finish)continue;
-  const gap=other.distance-r.distance;
-  if(gap>0&&gap<10&&Math.abs(other.lane-r.lane)<2.4){
-   r.targetLane=other.lane>=0?-3:3;
-   if(gap<6)target=Math.min(target,Math.max(0,other.speed-3))
+  const gap=other.distance-r.distance,lat=other.lane-r.lane;
+  if(gap>0&&gap<14&&Math.abs(lat)<2.6){
+   r.targetLane=other.lane>=0?clamp(other.lane-3.4,-6.5,6.5):clamp(other.lane+3.4,-6.5,6.5);
+   if(gap<5.5)target=Math.min(target,Math.max(0,other.speed-2));
+  }
+  if(Math.abs(gap)<3.6&&Math.abs(lat)<1.85){
+   const push=lat>=0?-1:1;
+   r.lane=clamp(r.lane+push*1.2,-8,8);other.lane=clamp(other.lane-push*1.2,-8,8);
+   if(gap>0){other.speed=Math.min(spec.limit,other.speed+Math.max(0,r.speed-other.speed)*.45);r.speed*=.86}
+   if((x-r.wx)**2+(z-r.wz)**2<3600)for(let k=0;k<4;k++)debris.push({p:V(r.wx,.45,r.wz),v:V((rand()-.5)*6,2+rand()*3,(rand()-.5)*6),life:.25});
   }
  }
  const accelMult=boosting?1.65:1;
- r.speed+=clamp(target-r.speed,-12*dt,Math.max(0,npcAccel(r,r.speed)*accelMult)*dt);
+ r.speed+=clamp(target-r.speed,-12*dt,Math.max(0,npcAccel(r,r.speed,accelMult))*dt);
  r.lane=mix(r.lane,r.targetLane,1-Math.exp(-dt*1.75));
  r.distance+=r.speed*dt;
  r.s=(r.distance+N)%N;
@@ -5678,7 +5692,7 @@ function spawnRivals(){
    yaw=camYaw=Math.atan2(tang[idx].x,-tang[idx].z);return
   }
   r.speed=0;matchPace(r,gridLevel,i);
-  r.launchAt=4+Math.random()*Math.max(16,totalLaps*22);r.boost=0;
+  r.errAt=0;r.errEnd=0;r.launchAt=4+Math.random()*Math.max(16,totalLaps*22);r.boost=0;
   const tint=(h,s,l)=>'#'+new T.Color().setHSL(h,s,l,T.SRGBColorSpace).getHexString();
   const scheme=[tint(hue+i/3,.68+Math.random()*.32,.36+Math.random()*.26),tint(Math.random(),Math.random()*.6,.16+Math.random()*.65),tint(Math.random(),.8,.42)];
   r.team=scheme[0];
