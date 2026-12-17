@@ -5387,10 +5387,10 @@ function setNpcCount(n){
 // Perfil por metro. Se calcula al formar la parrilla, nunca según la posición en carrera.
 const curvature=pts.slice(0,N).map((_,i)=>tang[(i+N-4)%N].angleTo(tang[(i+4)%N])/8);
 function matchPace(r,level,slot){
- const margin=1-slot*.015;
- r.power=spec.accel*[.82,.92,1.0][level]*margin;
- const grip=spec.grip*[.62,.78,.94][level]*margin;
- const limit=spec.limit*[.82,.92,1.0][level];
+ const margin=1-slot*.006;
+ r.power=spec.accel*[.84,.93,1.0][level]*margin;
+ const grip=spec.grip*[.72,.86,.98][level]*margin;
+ const limit=spec.limit*[.84,.93,1.0][level];
  const speeds=r.pace??=new Float32Array(N);
  for(let i=0;i<N;i++)speeds[i]=Math.min(limit,Math.sqrt(grip/Math.max(.001,curvature[i])));
  // Dos recorridos para propagar frenadas y aceleraciones a través de la meta.
