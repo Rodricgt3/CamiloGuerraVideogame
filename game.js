@@ -5205,25 +5205,94 @@ function releasePointer(pid){
   if(held[id]===pid){delete held[id];$(id).classList.remove('down')}
  }
 }
-stick.onpointerdown=e=>{if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch{}moveStick(e)};
-stick.onpointermove=moveStick;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===stickID)center()};
+let editingControls=false,dragCtrl=null,dragCtrlPID=null,dragOffX=0,dragOffY=0,editorWasLobby=false;
+const touchCtrlIds=['stick','throttle','stop','drift'];
+function applyTouchLayout(){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem('cgTouchLayout')||'null')}catch{}
+ for(const id of touchCtrlIds){
+  const el=$(id);if(!el)continue;
+  const pos=saved?.[id];
+  if(pos&&typeof pos.x==='number'&&typeof pos.y==='number'){
+   el.style.left=clamp(pos.x,1,90)+'%';
+   el.style.top=clamp(pos.y,1,90)+'%';
+   el.style.right='auto';el.style.bottom='auto';
+  }else{
+   el.style.left=el.style.top=el.style.right=el.style.bottom='';
+  }
+ }
+}
+applyTouchLayout();
+function beginCtrlDrag(el,e){
+ const r=el.getBoundingClientRect();
+ dragCtrl=el;dragCtrlPID=e.pointerId;dragOffX=e.clientX-r.left;dragOffY=e.clientY-r.top;
+ el.classList.add('dragging');
+}
+function moveCtrlDrag(e){
+ if(!dragCtrl||e.pointerId!==dragCtrlPID)return;
+ const r=dragCtrl.getBoundingClientRect();
+ const nx=clamp(e.clientX-dragOffX,8,Math.max(8,innerWidth-r.width-8));
+ const ny=clamp(e.clientY-dragOffY,8,Math.max(8,innerHeight-r.height-8));
+ dragCtrl.style.left=(nx/Math.max(1,innerWidth)*100).toFixed(2)+'%';
+ dragCtrl.style.top=(ny/Math.max(1,innerHeight)*100).toFixed(2)+'%';
+ dragCtrl.style.right='auto';dragCtrl.style.bottom='auto';
+}
+function endCtrlDrag(e){
+ if(!dragCtrl||(e&&e.pointerId!==dragCtrlPID))return;
+ dragCtrl.classList.remove('dragging');dragCtrl=null;dragCtrlPID=null;
+}
+function enterCtrlEditor(){
+ editorWasLobby=lobby;editingControls=true;releaseAll();paused=true;
+ $('options').hidden=true;$('ctrlEditorBar').hidden=false;
+ document.body.classList.add('editing-controls');
+}
+function exitCtrlEditor(save){
+ endCtrlDrag();
+ if(save){
+  const out={};
+  for(const id of touchCtrlIds){
+   const el=$(id);
+   if(el&&el.style.left&&el.style.top)out[id]={x:parseFloat(el.style.left),y:parseFloat(el.style.top)};
+  }
+  try{if(Object.keys(out).length)localStorage.setItem('cgTouchLayout',JSON.stringify(out));else localStorage.removeItem('cgTouchLayout')}catch{}
+ }else applyTouchLayout();
+ editingControls=false;
+ document.body.classList.remove('editing-controls');
+ $('ctrlEditorBar').hidden=true;
+ if(editorWasLobby){options(true);$('options').dataset.panel='prefs'}else options(false);
+}
+if($('editCtrlBtn'))$('editCtrlBtn').onclick=enterCtrlEditor;
+if($('ctrlSave'))$('ctrlSave').onclick=()=>exitCtrlEditor(true);
+if($('ctrlReset'))$('ctrlReset').onclick=()=>{try{localStorage.removeItem('cgTouchLayout')}catch{}applyTouchLayout()};
+stick.onpointerdown=e=>{if(editingControls){beginCtrlDrag(stick,e);return}if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;moveStick(e)};
 for(let id of ['throttle','stop','drift']){
- let b=$(id);b.onpointerdown=e=>{if(!ready||paused)return;if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('down')};
- if(id==='stop')b.onpointermove=moveStick;
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>releasePointer(e.pointerId)}
-addEventListener('pointerup',e=>releasePointer(e.pointerId));
-addEventListener('pointercancel',e=>releasePointer(e.pointerId));
-addEventListener('touchend',e=>{if(e.touches.length===0)releaseAll()},{passive:true});
-addEventListener('touchcancel',e=>{if(e.touches.length===0)releaseAll()},{passive:true});
-function options(open){$("options").dataset.panel="prefs";releaseAll();paused=open;$('options').hidden=!open;if(open)audio?.suspend();else{last=performance.now();audio?.resume()}window.cgTutorial?.onPause(open)}
+ let b=$(id);b.onpointerdown=e=>{if(editingControls){beginCtrlDrag(b,e);return}if(!ready||paused)return;if(id==='stop'&&stickID===null){steeringOrigin=e.clientX;stickID=e.pointerId}enableAudio();held[id]=e.pointerId;b.classList.add('down')};
+}
+addEventListener('pointermove',e=>{
+ if(editingControls){moveCtrlDrag(e);return}
+ if(e.pointerId===stickID)moveStick(e);
+ if(drag===e.pointerId){orbit-=(e.clientX-dragX)*.007;dragX=e.clientX}
+});
+addEventListener('pointerup',e=>{if(editingControls){endCtrlDrag(e);return}if(drag===e.pointerId)drag=false;releasePointer(e.pointerId)});
+addEventListener('pointercancel',e=>{if(editingControls){endCtrlDrag(e);return}if(drag===e.pointerId)drag=false;releasePointer(e.pointerId)});
+addEventListener('touchend',e=>{if(e.touches.length===0&&!editingControls)releaseAll()},{passive:true});
+addEventListener('touchcancel',e=>{if(e.touches.length===0&&!editingControls)releaseAll()},{passive:true});
+function options(open){if(editingControls)return;$("options").dataset.panel="prefs";releaseAll();paused=open;$('options').hidden=!open;if(open)audio?.suspend();else{last=performance.now();audio?.resume()}window.cgTutorial?.onPause(open)}
 $('setup').onclick=()=>options(!paused);$('done').onclick=()=>workshop.editing()?workshop.finish(true):options(false);
 $('cam').onclick=()=>hood=!hood;$('restart').onclick=()=>{releaseAll();reset();orbit=.43};
 if($('restartRace'))$('restartRace').onclick=()=>{options(false);releaseAll();reset();orbit=.43};
 $('audioBtn').onclick=()=>{enableAudio();mute=!mute;$('audioBtn').firstChild.nodeValue=mute?'Silencio':'Audio';$('audioBtn').classList.toggle('muted',mute)};
-addEventListener('blur',releaseAll);addEventListener('resize',releaseAll);
-addEventListener('focus',()=>{releaseAll();onresize();invalidateView();lastDraw=0;last=performance.now()});
-addEventListener('orientationchange',()=>{releaseAll();setTimeout(()=>{onresize();invalidateView();releaseAll();lastDraw=0},120)});
-document.addEventListener('visibilitychange',()=>{releaseAll();lastDraw=0;last=performance.now();if(!document.hidden){onresize();invalidateView();if(!paused&&!lobby)audio?.resume()}});
+let lastRaf=0;
+function resumeApp(){
+ releaseAll();onresize();invalidateView();lastDraw=0;last=performance.now();
+ if(!document.hidden&&!paused&&!lobby)audio?.resume();
+ if(!document.hidden&&performance.now()-lastRaf>450)requestAnimationFrame(frame);
+}
+addEventListener('blur',releaseAll);addEventListener('resize',()=>{releaseAll();onresize();invalidateView()});
+addEventListener('focus',resumeApp);
+addEventListener('pageshow',resumeApp);
+addEventListener('orientationchange',()=>{releaseAll();setTimeout(resumeApp,120)});
+document.addEventListener('visibilitychange',()=>{releaseAll();lastDraw=0;last=performance.now();if(!document.hidden)setTimeout(resumeApp,80)});
 document.oncontextmenu=e=>e.preventDefault();
 // Envolvente longitudinal de discos solapados, en metros
 const wagon=[[-1.76,.79],[-1.48,.98],[-.79,.98],[0,.98],[.84,.98],[1.44,.985],[1.76,.79]];
@@ -5499,12 +5568,10 @@ function gust(dt){
  if(progress===1&&previous.width>1){previous.setSize(1,1);fx.uniforms.before.value=null}}
 document.querySelectorAll('#choices button').forEach((b,i)=>b.onclick=()=>{changeMode(i);options(false)});
 document.querySelectorAll('#horarios button').forEach((b,t)=>b.onclick=()=>{changeTime(t);options(false)});
-addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key))changeMode(+e.key-1);if(ready&&e.key==='Escape'){if(workshop.editing())workshop.finish(false);else options(!paused)}});
+addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key))changeMode(+e.key-1);if(ready&&e.key==='Escape'){if(editingControls)exitCtrlEditor(false);else if(workshop.editing())workshop.finish(false);else options(!paused)}});
 let orbit=.43,drag=false,dragX;
 let surfaceView=renderer.domElement;
-surfaceView.onpointerdown=e=>{if(lobby||paused)return;drag=e.pointerId;dragX=e.clientX;surfaceView.setPointerCapture(drag)};
-surfaceView.onpointermove=e=>{if(drag===e.pointerId){orbit-=(e.clientX-dragX)*.007;dragX=e.clientX}};
-surfaceView.onlostpointercapture=()=>drag=false;
+surfaceView.onpointerdown=e=>{if(lobby||paused||editingControls)return;drag=e.pointerId;dragX=e.clientX};
 let lobby=true;document.body.classList.add('lobby');
 const room=new T.Scene(),eye=new T.PerspectiveCamera(35,1,.05,50);
 room.background=new T.Color(0x0c111b);room.environment=sky;
@@ -5617,14 +5684,13 @@ function showroom(now){
 weather(0);let last=performance.now(),acc=0;
 let restingView='',detailView='',stillFrames=0;
 const mustRotate=matchMedia('(orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:850px)');
-mustRotate.addEventListener?.('change',()=>{releaseAll();onresize();invalidateView();lastDraw=0;last=performance.now()});
+mustRotate.addEventListener?.('change',resumeApp);
 function invalidateView(){restingView=detailView='';stillFrames=0}
-window.addEventListener('pageshow',invalidateView);
-window.addEventListener('resize',invalidateView);
-document.addEventListener('visibilitychange',invalidateView);
-renderer.domElement.addEventListener('webglcontextrestored',invalidateView);
+renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
+renderer.domElement.addEventListener('webglcontextrestored',()=>{invalidateView();onresize();prewarmRace()});
 let lastDraw=0;
 function frame(now){
+ lastRaf=now;
  if(touchUI()&&now-lastDraw<15.2){requestAnimationFrame(frame);return}
  if(lobby){restingView='';last=now;if(ready&&!document.hidden&&!mustRotate.matches){
  const detail=workshop.editing()&&part!=='paint'?part:'';
