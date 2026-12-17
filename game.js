@@ -5713,7 +5713,7 @@ function gust(dt){
  fx.uniforms.wind.value=progress;
  if(progress===1&&previous.width>1){previous.setSize(1,1);fx.uniforms.before.value=null}}
 document.querySelectorAll('#choices button').forEach((b,i)=>b.onclick=()=>{changeMode(i);options(false)});
-const modeLabels={race:'Contrarreloj',drift:'Drift',drag:'120m Drag'},modeOrder=['race','drift','drag'];
+const modeLabels={race:'Contrarreloj',free:'Modo Libre',drift:'Drift',drag:'120m Drag'},modeOrder=['race','free','drift','drag'];
 function setGameMode(m){
  gameMode=m;
  if($('nombreModo'))$('nombreModo').textContent=modeLabels[m]||'Contrarreloj';
