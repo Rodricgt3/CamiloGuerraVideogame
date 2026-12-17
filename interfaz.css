@@ -97,7 +97,11 @@ body #home #list{grid-template-columns:1fr 1fr 1.4fr!important;grid-template-row
 #modePanel button:disabled{opacity:.38}
 #modeHint{color:#afe6fb;margin:var(--gap) 0;font-size:clamp(12px,1.4vw,16px)}
 #modePanel .config{display:grid;grid-template-columns:auto 1fr;gap:var(--gap);align-items:center;font-size:clamp(12px,1.5vw,16px)}
-#modePanel .raceActions{display:flex;align-items:center;justify-content:space-between;margin-top:var(--gap);gap:8px}
+#modePanel .raceActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:var(--gap);gap:8px 12px}
+#npcLevel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:#c6d7eb;font-size:clamp(11px,1.25vw,15px)}
+#npcLevel select{padding:6px 10px;background:#12243b;color:white;border-radius:7px;border:1px solid #43ccff;font-size:clamp(12px,1.3vw,15px)}
+.quick-wear{display:flex;align-items:center;gap:6px;color:#d6e4f2;font-size:clamp(11px,1.25vw,15px);cursor:pointer;white-space:nowrap}
+.quick-wear input{accent-color:#6de7ff;width:16px;height:16px}
 #modePanel #launchRace{background:linear-gradient(115deg,#ffe47e,#ffad19);color:#151921;padding:0 4%;height:clamp(40px,7dvh,62px);border:0;border-radius:8px;font:bold clamp(14px,2vw,21px) system-ui;margin-left:auto}
 @media(max-height:420px){#modePanel #modeGrid button svg,#modePanel #routes small{display:none}#modePanel #routes svg{height:32px}#modePanel #closeModes{min-height:30px}}
 @media(orientation:portrait){#modePanel .config{grid-template-columns:1fr}#modePanel #modeGrid{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}#modePanel #routes svg{float:none;display:block;margin:auto}#modePanel #forecast{grid-template-columns:repeat(3,1fr);grid-auto-flow:row}}
@@ -111,6 +115,25 @@ body.editing-controls #toolbar #rear.dragging{outline-style:solid}
 /* El desenfoque ancla los botones fijos a la barra en vez de a la pantalla. */
 @media (pointer:coarse),(max-height:560px),(max-width:850px){
  body #toolbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+#home #list :is(#pista,#modoBtn,#coleccion,#garage),#modePanel button:is([data-track],[data-pick]),#modePanel .config button,#options button,#gp button{
+ background:linear-gradient(180deg,#263447,#141d2b 52%,#0c131d);
+ border:1px solid #ffffff26;border-top-color:#ffffff47;border-bottom:2px solid #05090f;
+ box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 5px #0008,0 6px 14px #02050c99;
+ border-radius:10px;transition:transform .08s,box-shadow .12s,border-color .15s;
+}
+#home #list :is(#pista,#modoBtn,#coleccion,#garage):active,#modePanel button:active,#options button:active,#gp button:active{
+ transform:translateY(1px) scale(.985);
+ box-shadow:inset 0 2px 6px #000a,0 2px 6px #0008;
+}
+#home #list #play,#modePanel #launchRace,#gp #salto,#gp #otra{
+ background:linear-gradient(180deg,#ffe985,#f7a414 54%,#c97405);
+ border:1px solid #fff7c2;border-bottom:3px solid #754000;
+ box-shadow:inset 0 1px 0 #fff9,0 6px 20px #ff9c1444;text-shadow:0 1px 0 #fff4;
+}
+#modePanel :is(#routes,#modeGrid,.config) button[aria-pressed=true],#options[data-panel=prefs] :is(#optTabs button[aria-selected=true],.opt-pane button.active){
+ background:linear-gradient(180deg,#206b91,#0e3d59 60%,#082538)!important;
+ border-color:#6de7ff!important;box-shadow:inset 0 1px 0 #aef4ff88,0 0 14px #3cd9ff44!important;
 }
 #boostNotice:not([hidden]){
  position:absolute;top:18%;left:50%;transform:translateX(-50%);display:flex;align-items:center;
@@ -126,4 +149,23 @@ body.editing-controls #toolbar #rear.dragging{outline-style:solid}
 #boostNotice.released i{background:#63ffda}
 @keyframes boostIn{from{opacity:.4;transform:translate(-50%,-8px)}}
 @keyframes boostOut{0%,68%{opacity:1}100%{opacity:0;transform:translate(-50%,-12px)}}
-@media(prefers-reduced-motion:reduce){#boostNotice:not([hidden]){animation:none!important}}
+@media(prefers-reduced-motion:reduce){#home #list :is(#pista,#modoBtn,#coleccion,#garage),#modePanel button:is([data-track],[data-pick]),#modePanel .config button,#options button,#gp button{
+ background:linear-gradient(180deg,#263447,#141d2b 52%,#0c131d);
+ border:1px solid #ffffff26;border-top-color:#ffffff47;border-bottom:2px solid #05090f;
+ box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 5px #0008,0 6px 14px #02050c99;
+ border-radius:10px;transition:transform .08s,box-shadow .12s,border-color .15s;
+}
+#home #list :is(#pista,#modoBtn,#coleccion,#garage):active,#modePanel button:active,#options button:active,#gp button:active{
+ transform:translateY(1px) scale(.985);
+ box-shadow:inset 0 2px 6px #000a,0 2px 6px #0008;
+}
+#home #list #play,#modePanel #launchRace,#gp #salto,#gp #otra{
+ background:linear-gradient(180deg,#ffe985,#f7a414 54%,#c97405);
+ border:1px solid #fff7c2;border-bottom:3px solid #754000;
+ box-shadow:inset 0 1px 0 #fff9,0 6px 20px #ff9c1444;text-shadow:0 1px 0 #fff4;
+}
+#modePanel :is(#routes,#modeGrid,.config) button[aria-pressed=true],#options[data-panel=prefs] :is(#optTabs button[aria-selected=true],.opt-pane button.active){
+ background:linear-gradient(180deg,#206b91,#0e3d59 60%,#082538)!important;
+ border-color:#6de7ff!important;box-shadow:inset 0 1px 0 #aef4ff88,0 0 14px #3cd9ff44!important;
+}
+#boostNotice:not([hidden]){animation:none!important}}

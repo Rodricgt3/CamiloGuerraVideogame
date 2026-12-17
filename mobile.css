@@ -65,3 +65,26 @@ body:has(#options:not([hidden])) #drive,body:has(#options:not([hidden])) #toolba
 #drive #drift.holding{background:linear-gradient(135deg,#ff3b30,#ffae00)!important;color:#fff!important;border-color:#fff!important;box-shadow:0 0 20px #ff5500,0 0 36px #ffaa00aa!important;transform:scale(1.06)}
 #drive #drift.boosting{background:linear-gradient(135deg,#00e5ff,#cbff39)!important;color:#08121a!important;border-color:#fff!important;box-shadow:0 0 22px #39e5ff,0 0 40px #cbff39aa!important;transform:scale(1.08)}
 #drive #drift.used{opacity:.32;filter:grayscale(.85);box-shadow:none!important}
+#drive button{
+ background:linear-gradient(180deg,#233044e6,#101824eb 58%,#080d14f2)!important;
+ border:1px solid #ffffff38!important;border-top-color:#ffffff66!important;
+ box-shadow:inset 0 2px 1px #ffffff26,inset 0 -4px 8px #000a,0 8px 18px #0009!important;
+}
+#drive #throttle{
+ background:linear-gradient(180deg,#dcff62ee,#a4dc1ae8 55%,#76ab09f0)!important;
+ border-color:#f2ffb8!important;color:#0b1407!important;
+ box-shadow:inset 0 2px 0 #ffffff99,inset 0 -4px 8px #3f610099,0 8px 20px #a6ff2e44!important;
+}
+#drive #stick{
+ background:linear-gradient(180deg,#1a2536dd,#0b111be8)!important;
+ border:1px solid #ffffff3b!important;
+ box-shadow:inset 0 4px 12px #000b,0 6px 18px #0009!important;
+}
+#drive #knob{
+ background:radial-gradient(circle at 35% 30%,#ffffff,#c8d5e6 68%,#8d9db3)!important;
+ box-shadow:inset 0 -3px 6px #4b5d73,0 4px 12px #000a!important;
+}
+#toolbar{
+ background:linear-gradient(180deg,#1c2838eb,#0c131ef2)!important;
+ border:1px solid #ffffff2e!important;box-shadow:inset 0 1px 0 #ffffff22,0 8px 20px #0008!important;
+}

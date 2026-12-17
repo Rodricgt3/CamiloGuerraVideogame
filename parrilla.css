@@ -8,7 +8,7 @@ body.previa :is(#drive,#toolbar,aside,#controlsRef),body.finalGP :is(#drive,#too
 #gp button:active{transform:scale(.95)}
 #gp #salto,#gp #otra{background:var(--gold);color:#0d1726}
 #salto{position:absolute;right:max(4vw,env(safe-area-inset-right));bottom:8%}
-#orden{position:absolute;top:max(9px,env(safe-area-inset-top));left:var(--edge);width:clamp(132px,18vw,210px);font-size:clamp(10px,1.23vw,14px);font-variant-numeric:tabular-nums}
+#orden{position:absolute;top:max(9px,env(safe-area-inset-top));left:var(--edge);width:clamp(132px,18vw,210px);max-height:46dvh;overflow-y:auto;scrollbar-width:none;font-size:clamp(10px,1.23vw,14px);font-variant-numeric:tabular-nums}
 #orden>div{padding:4px 7px;background:#081427db;display:flex;align-items:center;gap:6px;margin-bottom:2px;border-left:3px solid #fff4;white-space:nowrap}
 #orden>div:first-child{font:italic 900 1.55em Arial;border-color:var(--gold)}
 #orden span{margin-left:auto;font:800 .56em Arial;color:var(--gold)}
