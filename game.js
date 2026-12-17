@@ -6008,7 +6008,7 @@ function hud(){
  if(hudCache.w!==wPct){hudCache.w=wPct;$('fill').style.width=wPct}
  if(hudCache.bc!==barCol){hudCache.bc=barCol;$('fill').style.background=barCol}
  if(!touchUI()){
-  const ln=gameMode==='drift'?'MODO DRIFT':'VUELTA '+String(count).padStart(2,'0');
+  const ln=gameMode==='drift'?'MODO DRIFT':gameMode==='race'?'VUELTA '+String(Math.min(count,totalLaps)).padStart(2,'0')+'/'+String(totalLaps).padStart(2,'0'):'VUELTA '+String(count).padStart(2,'0');
   const tm=gameMode==='drift'?driftScore+' PTS':stamp(time);
   const fb=gameMode==='drift'?'RÉCORD　'+driftBest+' PTS':'MEJOR　'+(isFinite(best)?stamp(best):'--:--.---');
   if(hudCache.ln!==ln){hudCache.ln=ln;lapNumber.nodeValue=ln}
@@ -6021,7 +6021,7 @@ function hud(){
   const pr=brake?'100%':'0%',pw=!brake&&(held.throttle!=null||keys.KeyW||keys.ArrowUp)?'100%':'0%';
   if(hudCache.pr!==pr){hudCache.pr=pr;$('pressure').style.height=pr}
   if(hudCache.pw!==pw){hudCache.pw=pw;$('power').style.height=pw}
-  setText('lapNo',String(count).padStart(2,'0'));
+  setText('lapNo',gameMode==='race'?String(Math.min(count,totalLaps)).padStart(2,'0')+'/'+totalLaps:String(count).padStart(2,'0'));
   setText('currentLap',stamp(time));setText('lastLap',laps.length?stamp(laps[0].time):'--:--.---');
   setText('bestLap',isFinite(fixedBest)?stamp(fixedBest):'--:--.---');
  }
