@@ -5387,16 +5387,16 @@ function setNpcCount(n){
 // Perfil por metro. Se calcula al formar la parrilla, nunca según la posición en carrera.
 const curvature=pts.slice(0,N).map((_,i)=>tang[(i+N-4)%N].angleTo(tang[(i+4)%N])/8);
 function matchPace(r,level,slot){
- const margin=1-slot*.006;
- r.power=spec.accel*[.84,.93,1.0][level]*margin;
- const grip=spec.grip*[.72,.86,.98][level]*margin;
- const limit=spec.limit*[.84,.93,1.0][level];
+ const margin=1-slot*.005;
+ r.power=spec.accel*[.88,.97,1.0][level]*margin;
+ const grip=spec.grip*[.78,.93,1.0][level]*margin;
+ const limit=spec.limit*[.88,.97,1.0][level];
  const speeds=r.pace??=new Float32Array(N);
  for(let i=0;i<N;i++)speeds[i]=Math.min(limit,Math.sqrt(grip/Math.max(.001,curvature[i])));
  // Dos recorridos para propagar frenadas y aceleraciones a través de la meta.
  for(let j=2*N-1;j>=0;j--){
   const i=j%N;
-  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[7,8.5,10][level]))
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[8,9.5,11][level]))
  }
  for(let j=0;j<2*N;j++){
   const i=j%N,v=speeds[(i+N-1)%N];
@@ -5405,10 +5405,9 @@ function matchPace(r,level,slot){
  const best=Number(carLaps[trackId+':'+active]);
  let seconds=0;
  for(const speed of speeds)seconds+=1/speed;
- // El récord solo puede moderar el ritmo. Reservar margen para remontar desde P4.
- const goal=best*[1.14,1.05,1.00][level]/margin+1.5/totalLaps;
+ const goal=best*[1.12,1.01,.99][level]/margin;
  r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.35,1):1;
- r.reaction=[.52,.36,.22][level]+slot*.04
+ r.reaction=[.42,.22,.12][level]+slot*.03
 }
 function npcAccel(r,speed,mult=1){
  return r.power*mult*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
@@ -5462,12 +5461,12 @@ function advanceNPC(r,dt,clock){
  if(boosting)r.boost=Math.max(0,r.boost-dt);
  let target=r.pace[i]*r.factor*(boosting?1.22:1);
  // Errores humanos poco frecuentes en Experto, más notorios en Fácil/Normal
- if(!r.errAt)r.errAt=clock+([7,15,32][gridLevel]||15)+Math.random()*12;
+ if(!r.errAt)r.errAt=clock+([8,20,36][gridLevel]||20)+Math.random()*12;
  if(clock>=r.errAt){
-  r.errEnd=clock+.85;r.errAt=clock+([8,16,34][gridLevel]||16)+Math.random()*14;
-  r.targetLane=clamp(r.lane+(Math.random()>.5?3.8:-3.8),-8.2,8.2);
+  r.errEnd=clock+.75;r.errAt=clock+([9,22,38][gridLevel]||22)+Math.random()*14;
+  r.targetLane=clamp(r.lane+(Math.random()>.5?3.6:-3.6),-8.2,8.2);
  }
- if(r.errEnd&&clock<r.errEnd)target*=.88;
+ if(r.errEnd&&clock<r.errEnd)target*=.94;
  // Rebase inteligente y choques físicos reales entre NPCs
  for(const other of rivals){
   if(other===r||other.finish)continue;
@@ -5892,7 +5891,7 @@ function holdGrid(dt){
   const r=rivals.find(r=>!r.finish&&raceClock>=r.launchAt&&r.speed>4&&
    r.pace[(Math.floor(r.s)+12)%N]*r.factor>r.speed+.5);
   if(!r){nextLaunch=raceClock+.35;return false}
-  npcCharging=r;r.launchAt=Infinity;chargeRemaining=1+Math.random()*4;r.revNext=0;
+  npcCharging=r;r.launchAt=Infinity;chargeRemaining=1+Math.random()*2.5;r.revNext=0;
   showBoost(r);npcLaunchSound(r,'rev')
  }
  if(npcCharging){
