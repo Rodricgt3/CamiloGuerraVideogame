@@ -5411,9 +5411,20 @@ function startGrid(){
 }
 $('salto').onclick=startGrid;
 $('gpTitle').querySelector('strong').textContent=trackName;
+let totalLaps=3;
+try{totalLaps=clamp(Number(localStorage.getItem('cgRaceLaps'))||3,1,7)}catch{}
+function setTotalLaps(n){
+ totalLaps=clamp(n,1,7);
+ try{localStorage.setItem('cgRaceLaps',totalLaps)}catch{}
+ if($('nombreVueltas'))$('nombreVueltas').textContent=totalLaps+(totalLaps===1?' vuelta':' vueltas');
+ document.querySelectorAll('#lapCounts button').forEach(b=>b.classList.toggle('active',+b.dataset.laps===totalLaps));
+}
+setTotalLaps(totalLaps);
+if($('vueltasBtn'))$('vueltasBtn').onclick=()=>setTotalLaps(totalLaps>=7?1:totalLaps+1);
+document.querySelectorAll('#lapCounts button').forEach(b=>b.onclick=()=>{setTotalLaps(+b.dataset.laps);if(phase)restartSession();options(false)});
 function advanceNPC(r,dt,clock){
  const i=Math.floor(r.s)%N;
- let target=pace[i]*r.factor;
+ let target=pace[i]*r.factor*1.15;
  for(const other of rivals){
   if(other===r||other.finish)continue;
   const gap=other.distance-r.distance;
@@ -5422,11 +5433,11 @@ function advanceNPC(r,dt,clock){
    if(gap<6)target=Math.min(target,Math.max(0,other.speed-3))
   }
  }
- r.speed+=clamp(target-r.speed,-12*dt,r.power*dt);
+ r.speed+=clamp(target-r.speed,-12*dt,r.power*1.22*dt);
  r.lane=mix(r.lane,r.targetLane,1-Math.exp(-dt*1.75));
  r.distance+=r.speed*dt;
  r.s=(r.distance+N)%N;
- if(r.distance>=N)r.finish=clock-(r.distance-N)/Math.max(.01,r.speed)
+ if(r.distance>=N*totalLaps)r.finish=clock-(r.distance-N*totalLaps)/Math.max(.01,r.speed)
 }
 // Ceremonia. Se reutilizan los coches de la carrera, incluidas las marcas.
 const ceremony=new T.Scene(),lensGP=new T.PerspectiveCamera(37,1,.1,100);
@@ -5971,7 +5982,7 @@ function physics(dt){
  if(gameMode==='race'&&time-ghostLastT>=.10&&ghostRec.length<7200){
   ghostLastT=time;ghostRec.push([+time.toFixed(2),+x.toFixed(2),+z.toFixed(2),+yaw.toFixed(3)]);
  }
- if(phase&&me.distance>=N&&checkpoint===3){podium();return}
+ if(phase&&me.distance>=N*totalLaps&&checkpoint===3){podium();return}
  if(gameMode==='race'&&idx>N-5&&next<4&&checkpoint===3){laps.unshift({count,time});laps.length=Math.min(6,laps.length);
  $('lapList').innerHTML=laps.map(l=>'<li class="'+(l.time===Math.min(...laps.map(a=>a.time))?'fast':'')+'">'+l.count+'　'+stamp(l.time)+'</li>').join('');
  if(time<ghostTime&&ghostRec.length>10){
@@ -6016,7 +6027,7 @@ function hud(){
  }
  if(ghostMesh.visible||Math.abs(x-mapX)>.25||Math.abs(z-mapZ)>.25){
   mapX=x;mapZ=z;
-  map.clearRect(0,0,360,320);map.strokeStyle='#ffffffc9';map.lineWidth=7;map.stroke(trackPath);if(ghostMesh.visible){map.beginPath();map.arc(ghostMesh.position.x*.76+80,ghostMesh.position.z*.76+160,13,0,7);map.fillStyle="#24ceff";map.fill()}map.beginPath();map.arc(x*.76+80,z*.76+160,11,0,7);map.fillStyle='#ccff24';map.fill();
+  map.clearRect(0,0,360,320);map.strokeStyle='#ffffffc9';map.lineWidth=7;map.stroke(trackPath);if(ghostMesh.visible){map.beginPath();map.arc(ghostMesh.position.x*.76+80,ghostMesh.position.z*.76+160,13,0,7);map.fillStyle="#24ceff";map.fill()}for(const r of rivals){if(r.mesh.visible){map.beginPath();map.arc(r.mesh.position.x*.76+80,r.mesh.position.z*.76+160,9,0,7);map.fillStyle='#ffffff';map.fill()}}map.beginPath();map.arc(x*.76+80,z*.76+160,11,0,7);map.fillStyle='#ff2e4c';map.fill();
  }
  const shiftOn=rpm>7800;
  if(hudCache.sl!==shiftOn){hudCache.sl=shiftOn;$('shiftLed')?.classList.toggle('on',shiftOn)}
