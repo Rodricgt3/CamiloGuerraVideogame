@@ -14,44 +14,47 @@
 if(!location.search&&(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches))location.replace('./juego.html');
 </script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a0c0f;color:#f6f8f9;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--lime:#caff43}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 18% 0%,#122033,#070a10 55%,#05070b);color:#f6f8f9;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--lime:#cbff39;--ice:#5ae4ff}
 main,header,footer{max-width:1232px;margin:auto;padding:0 max(5vw,env(safe-area-inset-left))}header,footer,.actions,.platforms{display:flex;align-items:center;gap:16px}
-header{height:90px}header img{width:155px;mix-blend-mode:screen}header b,small,footer{font-size:11px;font-weight:750;letter-spacing:1.5px}header a{margin-left:auto}a{color:inherit;text-underline-offset:4px;text-decoration-color:#839095}
-.hero{position:relative;isolation:isolate;background:#141b22;border-radius:22px;overflow:hidden;min-height:clamp(365px,38vw,510px);display:flex;align-items:center;padding:4.5%;border:1px solid #ffffff1c}
-.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080b10f7,#080c11b8 28%,transparent 59%),linear-gradient(transparent 60%,#090d1459),url(cover.jpg) center 58%/cover}
-.hero h1 span{display:block;font-size:.34em;letter-spacing:.26em;color:#dfe7ef;font-style:normal;font-weight:800;margin-top:8px}
-small{color:var(--lime)}h1,h2,p{margin:0}h1{font:italic 950 clamp(44px,6.2vw,88px)/.95 Arial;letter-spacing:-.055em;margin:14px 0 12px}p{color:#c4cbd1}h2{font-size:clamp(23px,2.5vw,35px);letter-spacing:-1px;margin-bottom:18px}
-.actions{margin-top:32px;flex-wrap:wrap}.go{background:var(--lime);font-weight:800;color:#091005;text-decoration:none;padding:15px 22px;border-radius:10px}.go span{margin-left:22px}
-section{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;padding:42px 0}
-.platforms{gap:4px;background:#191d21;border-radius:11px;padding:4px}
-button{color:#b7c0c9;background:none;font:bold 14px Arial;min-height:44px;border:none;border-radius:8px;flex:1;cursor:pointer}
-button[aria-pressed=true]{background:#353c43;color:white}
-ol{list-style:none;padding:0;counter-reset:step}li{display:flex;gap:16px;margin:18px 0;color:#d1d6da}li:before{counter-increment:step;content:'0' counter(step);color:var(--lime);font:bold 13px monospace;margin-top:5px}li b{color:white}
-dl{margin:0}dl div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff1e}dd{margin:0;color:#bcc6cc;text-align:right;font-size:13px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:center}dt{font-weight:650}kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:6px;background:linear-gradient(180deg,#263140,#151c26);border:1px solid #ffffff30;border-bottom:2px solid #090c11;color:var(--lime);font:700 11px/1 monospace;box-shadow:0 2px 6px #0006}article p{font-size:14px;margin:16px 0}
-footer{padding-block:22px 42px;border-top:1px solid #ffffff1a;color:#afb9bf;justify-content:space-between}
-@media(max-width:760px){section{display:block;padding:26px 0}article+article{margin-top:32px}header{height:70px;font-size:12px;gap:8px}header b{font-size:10px;letter-spacing:.8px}header img{width:115px}.hero{min-height:415px;padding:22px;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#090d12 15%,#090d12df 39%,transparent 66%),url(cover.jpg) 82% 0/auto 68% no-repeat}.actions{margin-top:20px;font-size:14px}.go{flex:1;text-align:center;padding:14px}h1{font-size:48px;margin:6px 0}small{font-size:10px}.hero>div{width:100%}footer{font-size:9px}}
-.install-box{margin:16px 0;padding:14px;border-radius:14px;background:#131b26;border:1px solid #caff4355;display:grid;gap:10px}
+header{height:78px;border-bottom:1px solid #ffffff14;backdrop-filter:blur(12px)}header img{width:155px;mix-blend-mode:screen}header b,small,footer{font-size:11px;font-weight:800;letter-spacing:1.6px}header a{margin-left:auto;padding:8px 14px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff26;font-size:12px;font-weight:700;text-decoration:none}header a:hover{border-color:var(--lime);color:var(--lime)}a{color:inherit;text-underline-offset:4px;text-decoration-color:#839095}
+.hero{position:relative;isolation:isolate;background:#111924;border-radius:24px;overflow:hidden;min-height:clamp(370px,40vw,520px);display:flex;align-items:center;padding:4.5%;margin-top:22px;border:1px solid #ffffff24;box-shadow:0 24px 60px #0009,inset 0 1px 0 #ffffff29}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#070b11fa,#090f18d4 34%,transparent 65%),linear-gradient(transparent 55%,#070a11b5),url(cover.jpg) center 58%/cover}
+.hero h1 span{display:block;font-size:.34em;letter-spacing:.28em;color:#e6eff8;font-style:normal;font-weight:800;margin-top:8px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero-chips span{font:700 11px Arial;letter-spacing:.6px;padding:5px 10px;border-radius:999px;background:#0b1524cc;border:1px solid #ffffff26;color:#d6e7f7}
+small{color:var(--lime)}h1,h2,p{margin:0}h1{font:italic 950 clamp(44px,6.2vw,88px)/.95 Arial;letter-spacing:-.055em;margin:12px 0 12px;text-shadow:0 6px 24px #000a}p{color:#cdd7e2}h2{font:italic 900 clamp(23px,2.5vw,34px) Arial;letter-spacing:-.5px;margin-bottom:18px;text-transform:uppercase}
+.actions{margin-top:28px;flex-wrap:wrap;gap:12px}.go{background:linear-gradient(180deg,#dcff66,#a8e016 58%,#7cb206);font-weight:900;color:#081004;text-decoration:none;padding:15px 24px;border-radius:12px;border:1px solid #f0ffb0;border-bottom:3px solid #486b00;box-shadow:inset 0 1px 0 #fff9,0 8px 24px #cbff3940;transition:transform .12s}.go:active{transform:translateY(1px)}.go span{margin-left:18px}
+.actions a:not(.go){padding:14px 18px;border-radius:12px;background:#111b2a;border:1px solid #ffffff29;text-decoration:none;font-weight:700;font-size:14px}.actions a:not(.go):hover{border-color:var(--ice);color:var(--ice)}
+section{display:grid;grid-template-columns:1.15fr 1fr;gap:4%;padding:42px 0}
+.panel-card{background:linear-gradient(160deg,#131e2d,#0b111b 70%);border:1px solid #ffffff1e;border-top-color:#ffffff33;border-radius:20px;padding:clamp(18px,2.5vw,28px);box-shadow:0 18px 44px #0008,inset 0 1px 0 #ffffff18}
+.platforms{gap:6px;background:#090f18;border:1px solid #ffffff1c;border-radius:12px;padding:5px}
+button{color:#a9b9ca;background:none;font:800 13px Arial;min-height:42px;border:1px solid transparent;border-radius:9px;flex:1;cursor:pointer;transition:all .15s}
+button[aria-pressed=true]{background:linear-gradient(180deg,#1d5d82,#0f3752);border-color:#5ae4ff;color:#fff;box-shadow:inset 0 1px 0 #ffffff33,0 0 14px #5ae4ff33}
+ol{list-style:none;padding:0;counter-reset:step;display:grid;gap:10px;margin:16px 0}li{display:flex;align-items:flex-start;gap:14px;padding:12px 14px;border-radius:12px;background:#0c1420;border:1px solid #ffffff17;color:#dbe4ee;font-size:14px;line-height:1.45}li:before{counter-increment:step;content:'0' counter(step);background:#cbff391f;border:1px solid #cbff3955;color:var(--lime);font:900 12px monospace;padding:4px 7px;border-radius:7px;flex-shrink:0}li b{color:white}
+dl{margin:0}dl div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff16}dd{margin:0;color:#c9d6e4;text-align:right;font-size:13px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:center}dt{font-weight:700;color:#f1f6fb}kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:6px;background:linear-gradient(180deg,#263140,#151c26);border:1px solid #ffffff30;border-bottom:2px solid #090c11;color:var(--lime);font:700 11px/1 monospace;box-shadow:0 2px 6px #0006}article p{font-size:13px;margin:14px 0 0;color:#9fb2c5}
+footer{padding-block:24px 44px;border-top:1px solid #ffffff1a;color:#afb9bf;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:760px){section{display:grid;grid-template-columns:1fr;gap:20px;padding:24px 0}header{height:68px;font-size:12px;gap:8px}header b{font-size:10px;letter-spacing:.8px}header img{width:115px}.hero{min-height:420px;padding:22px;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#080c12 18%,#080c12e0 44%,transparent 70%),url(cover.jpg) 80% 0/auto 68% no-repeat}.actions{margin-top:18px;font-size:14px}.go{flex:1;text-align:center;padding:14px}h1{font-size:48px;margin:6px 0}small{font-size:10px}.hero>div{width:100%}footer{font-size:10px;gap:12px}}
+.install-box{margin:16px 0 0;padding:16px;border-radius:14px;background:linear-gradient(160deg,#132132,#0b131e);border:1px solid #cbff3966;display:grid;gap:10px;box-shadow:0 10px 26px #0006}
 .install-box[hidden]{display:none}
-.install-cta{background:var(--lime);color:#091005;font:800 14px Arial;padding:13px 16px;border-radius:10px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.install-cta:active{filter:brightness(.92)}
-.install-note{font-size:12px;color:#c9d6e4;margin:0;line-height:1.45}
-.socials{display:flex;gap:14px;align-items:center;font-size:11px;letter-spacing:1px}
-.socials a{color:#9fb0c2;text-decoration:none;transition:color .2s}
-.socials a:hover{color:var(--lime)}
-.escuela{margin-top:36px}.escuela small{color:#6cdaff;letter-spacing:.18em}.escuela h2{font:italic 900 clamp(24px,3vw,42px) Arial;margin:8px 0 20px}.vistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.vistas figure{margin:0;overflow:hidden;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(120deg,#16283e,#101520)}.vistas img{width:100%;display:block}.vistas figcaption{padding:20px;color:#e1eaf5;line-height:1.6}.vistas b{display:block;color:#66ddff;margin-bottom:8px;letter-spacing:.08em}.vistas figure+figure b{color:#ffcb52}.vistas a{display:block}.vistas a:hover{filter:brightness(1.15)}</style></head>
+.install-cta{background:linear-gradient(180deg,#dcff66,#a8e016 58%,#7cb206);color:#091005;font:900 14px Arial;padding:13px 16px;border-radius:11px;border:1px solid #f0ffb0;border-bottom:3px solid #486b00;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;box-shadow:0 6px 18px #cbff3933}
+.install-cta:active{transform:translateY(1px)}
+.install-note{font-size:12.5px;color:#c9d6e4;margin:0;line-height:1.45}
+.socials{display:flex;gap:10px;align-items:center;font-size:11px;letter-spacing:.8px}
+.socials a{color:#bfd0e2;text-decoration:none;padding:6px 11px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1c;transition:all .15s}
+.socials a:hover{color:#081004;background:var(--lime);border-color:var(--lime)}
+.escuela{margin-top:38px}.escuela small{color:var(--ice);letter-spacing:.18em}.escuela h2{font:italic 900 clamp(24px,3vw,42px) Arial;margin:8px 0 20px}.vistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.vistas figure{margin:0;overflow:hidden;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(150deg,#152336,#0c121b);box-shadow:0 14px 34px #0007}.vistas img{width:100%;display:block;transition:transform .3s}.vistas a:hover img{transform:scale(1.03)}.vistas figcaption{padding:20px;color:#e1eaf5;line-height:1.6}.vistas b{display:inline-block;padding:3px 9px;border-radius:6px;background:#5ae4ff1f;border:1px solid #5ae4ff44;font-size:11px;color:#66ddff;margin-bottom:10px;letter-spacing:.1em}.vistas figure+figure b{color:#ffcb52;background:#ffcb521f;border-color:#ffcb5244}.vistas a{display:block;overflow:hidden}</style></head>
 <body>
 <header><img src="logo.png" alt="RODRICGT3 Videogame"><b>VIDEOGAME</b><a href="#controls">Controles</a></header>
 <main>
-<div class="hero"><div><small>CONTRA NPC + CONTRARRELOJ　/　PEGASO + SIERRA + TOKYO NEON</small><h1>RODRICGT3<span>VIDEOGAME</span></h1><p>16 autos · 5 modos · 3 circuitos · 4 ambientes · 5 horarios y climas</p><div class="actions"><a id="playLink" class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Cómo instalar</a></div></div></div>
+<div class="hero"><div><small>CONTRA NPC + CONTRARRELOJ　/　PEGASO + SIERRA + TOKYO NEON</small><h1>RODRICGT3<span>VIDEOGAME</span></h1><p>Carreras con rivales IA, Drift, 120m Drag y modo sin conexión.</p><div class="hero-chips"><span>16 Autos 3D</span><span>3 Circuitos</span><span>Hasta 8 NPCs</span><span>Launch Control</span><span>Offline PWA</span></div><div class="actions"><a id="playLink" class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Instalar app</a></div></div></div>
 <div class="escuela"><small>ESCUELA DE MANEJO</small><h2>Cómo tomar una curva cerrada</h2>
 <div class="vistas">
 <figure><a href="mobile.jpg"><img src="mobile.jpg" alt="Vista móvil con volante y freno abajo a la izquierda"></a><figcaption><b>01　TELÉFONO</b>Suelta el acelerador. Mantén pulsado el freno izquierdo y desliza ese mismo dedo hacia donde quieras girar. Al salir, suelta el freno y acelera.</figcaption></figure>
 <figure><a href="desktop.jpg"><img src="desktop.jpg" alt="Vista de PC con teclado y telemetría"></a><figcaption><b>02　TECLADO</b>Suelta W. Pulsa <kbd>S + A</kbd> para cerrar a la izquierda o <kbd>S + D</kbd> a la derecha. También sirven ↓ + ← o ↓ + →. Suelta el freno y acelera al salir.</figcaption></figure>
 </div></div><section>
-<article id="install"><h2 id="title">Instala el juego</h2><div class="platforms"><button>iPhone / iPad</button><button>Android</button><button>PC / Mac</button></div>
-<div id="installBox" class="install-box" hidden><button id="installAction" class="install-cta" type="button"></button><p id="installHint" class="install-note"></p></div>
-<ol id="steps" aria-live="polite"></ol><p>Una vez instalado o cargado, el juego y sus pistas funcionan sin conexión. El resto de los autos se descarga en segundo plano si tienes espacio. Requiere un navegador con WebGL 2.</p></article>
-<article id="controls"><h2>Controles</h2><dl id="buttons"></dl><p id="note"></p></article>
+<article id="install" class="panel-card"><h2 id="title">Instala el juego</h2><div class="platforms"><button>iPhone / iPad</button><button>Android</button><button>PC / Mac</button></div>
+<ol id="steps" aria-live="polite"></ol><div id="installBox" class="install-box" hidden><button id="installAction" class="install-cta" type="button"></button><p id="installHint" class="install-note"></p></div><p>Una vez instalado o cargado, el juego y sus pistas funcionan sin conexión. El resto de los autos se descarga en segundo plano si tienes espacio. Requiere WebGL 2.</p></article>
+<article id="controls" class="panel-card"><h2>Controles</h2><dl id="buttons"></dl><p id="note"></p></article>
 </section></main>
 <footer><span>RODRICGT3 VIDEOGAME　/　PEGASO + SIERRA + TOKYO</span><div class="socials"><a href="https://www.youtube.com/@rodricgt3" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/rodricgt3_" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@rodricgt3" target="_blank" rel="noopener">TikTok</a></div><a href="juego.html">ENTRAR AL GARAJE ↗</a></footer>
 <script>
@@ -77,26 +80,14 @@ if(isMobile&&!isStandalone&&playLink){
 }
 function renderInstallBox(i){
  currentTab=i;
- if(i===2){installBox.hidden=true;return}
+ if(i!==1){installBox.hidden=true;return}
  installBox.hidden=false;
- if(i===1){
-  installAction.textContent=deferredPrompt?'Instalar app ahora':'Instalar en Android';
-  installHint.textContent=deferredPrompt?'Pulsa el botón para instalar RODRICGT3 directamente en tu teléfono.':'Si no aparece la ventana automática, abre el menú ⋮ del navegador y toca "Instalar aplicación".';
-  installAction.onclick=async()=>{
-   if(deferredPrompt){deferredPrompt.prompt();const res=await deferredPrompt.userChoice.catch(()=>null);if(res?.outcome==='accepted')deferredPrompt=null;renderInstallBox(1)}
-   else installHint.textContent='Abre el menú ⋮ arriba a la derecha en Chrome y toca "Instalar aplicación" o "Agregar a pantalla principal".';
-  };
- }else{
-  installAction.textContent='Compartir para instalar (Agregar a Inicio)';
-  installHint.textContent='Se abrirá la hoja de compartir de iOS: desliza y toca "Agregar a Inicio" para jugar en pantalla completa.';
-  installAction.onclick=async()=>{
-   if(navigator.share){
-    try{await navigator.share({title:'RODRICGT3 Videogame',text:'Instala RODRICGT3 Videogame tocando "Agregar a Inicio"',url:location.href.split('#')[0]})}catch{}
-   }else{
-    installHint.textContent='Abre esta página en Safari y toca el botón Compartir (cuadrado con flecha) → "Agregar a Inicio".';
-   }
-  };
- }
+ installAction.textContent=deferredPrompt?'Instalar app ahora':'Instalar en Android';
+ installHint.textContent=deferredPrompt?'Pulsa el botón para instalar RODRICGT3 directamente en tu teléfono.':'Si no aparece la ventana automática, abre el menú ⋮ del navegador y toca "Instalar aplicación".';
+ installAction.onclick=async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();const res=await deferredPrompt.userChoice.catch(()=>null);if(res?.outcome==='accepted')deferredPrompt=null;renderInstallBox(1)}
+  else installHint.textContent='Abre el menú ⋮ arriba a la derecha en Chrome y toca "Instalar aplicación" o "Agregar a pantalla principal".';
+ };
 }
 const devices=document.querySelectorAll('.platforms button');
 function show(i){
