@@ -2,7 +2,15 @@
 const flota=(()=>{
  const files=Object.values(lineup).map(v=>v.file),ready=new Set();
  const disk=window.isSecureContext&&'caches' in window?caches.open('cg-autos-1').catch(()=>null):Promise.resolve(null);
+ try{navigator.storage?.persist?.().catch(()=>{})}catch{}
  let job,foreground=0;
+ disk.then(async cache=>{
+  if(!cache)return;
+  for(const file of files){
+   if(await cache.match(file,{ignoreSearch:true}).catch(()=>null))ready.add(file);
+  }
+  status();
+ }).catch(()=>{});
  function status(){
   const label=document.getElementById('descargas');
   label.textContent=ready.size===files.length?'Colección descargada':ready.size+' / '+files.length+' en caché';
@@ -11,7 +19,7 @@ const flota=(()=>{
  async function load(file,bg=false){
   const cache=await disk;
   if(cache){
-   const hit=await cache.match(file).catch(()=>null);
+   const hit=await cache.match(file,{ignoreSearch:true}).catch(()=>null);
    if(hit){ready.add(file);status();if(bg)return;try{return await hit.arrayBuffer()}catch{await cache.delete(file)}}
   }
   if(bg&&!cache)return;
@@ -53,7 +61,7 @@ const flota=(()=>{
   if(!await disk||navigator.connection?.saveData){document.getElementById('descargas').textContent='Carga bajo demanda';return}
   for(const file of files){
    while(!ready.has(file)){
-    await wait(500);
+    await wait(120);
     if(foreground)continue;
     try{await load(file,true);break}catch(e){if(e.name!=='AbortError')break}
    }

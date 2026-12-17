@@ -4,7 +4,7 @@
  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
  const lock=e=>{if(e.cancelable)e.preventDefault()};
  const race=document.getElementById('drive');
- for(const name of ['touchstart','touchmove','touchend'])race.addEventListener(name,lock,{passive:false});
+ race.addEventListener('touchmove',lock,{passive:false});
  for(const name of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(name,lock,{passive:false});
  document.addEventListener('touchmove',e=>{if(e.touches.length>1)lock(e)},{passive:false});
  const loading=document.getElementById('loading');
@@ -60,7 +60,33 @@
      setTimeout(()=>{try{introSrc?.stop();introCtx?.close()}catch{}},420);
     }catch{}
    }
-   setTimeout(()=>loading.classList.add('intro-done'),460);
+   setTimeout(()=>{if(loading.classList.contains('fade'))loading.classList.add('intro-done')},460);
+  },wait);
+ };
+ let subTimer=null,subStart=0,hideTimer=null;
+ window.showLoading=(msg='CARGANDO...',pct=10)=>{
+  clearInterval(subTimer);clearTimeout(hideTimer);
+  subStart=performance.now();
+  const retry=loading.querySelector('a');if(retry)retry.hidden=true;
+  if(slides.length>1){
+   slides[slideIdx].classList.remove('on');
+   slideIdx=(slideIdx+1+Math.floor(Math.random()*(slides.length-1)))%slides.length;
+   slides[slideIdx].classList.add('on');
+   subTimer=setInterval(()=>{
+    slides[slideIdx].classList.remove('on');
+    slideIdx=(slideIdx+1)%slides.length;
+    slides[slideIdx].classList.add('on');
+   },1350);
+  }
+  loading.classList.remove('intro-done','fade');
+  stage(pct,msg);
+ };
+ window.hideLoading=(minMs=380)=>{
+  clearInterval(subTimer);clearTimeout(hideTimer);
+  const wait=Math.max(0,minMs-(performance.now()-subStart));
+  hideTimer=setTimeout(()=>{
+   loading.classList.add('fade');
+   setTimeout(()=>{if(loading.classList.contains('fade'))loading.classList.add('intro-done')},460);
   },wait);
  };
  window.stage=(n,msg)=>{loading.querySelector('progress').value=n;loading.querySelector('p').textContent=msg};

@@ -30,18 +30,24 @@ ol{list-style:none;padding:0;counter-reset:step}li{display:flex;gap:16px;margin:
 dl{margin:0}dl div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff1e}dd{margin:0;color:#bcc6cc;text-align:right;font-size:13px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:center}dt{font-weight:650}kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:6px;background:linear-gradient(180deg,#263140,#151c26);border:1px solid #ffffff30;border-bottom:2px solid #090c11;color:var(--lime);font:700 11px/1 monospace;box-shadow:0 2px 6px #0006}article p{font-size:14px;margin:16px 0}
 footer{padding-block:22px 42px;border-top:1px solid #ffffff1a;color:#afb9bf;justify-content:space-between}
 @media(max-width:760px){section{display:block;padding:26px 0}article+article{margin-top:32px}header{height:70px;font-size:12px;gap:8px}header b{font-size:10px;letter-spacing:.8px}header img{width:115px}.hero{min-height:415px;padding:22px;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#090d12 15%,#090d12df 39%,transparent 66%),url(cover.jpg) 82% 0/auto 68% no-repeat}.actions{margin-top:20px;font-size:14px}.go{flex:1;text-align:center;padding:14px}h1{font-size:48px;margin:6px 0}small{font-size:10px}.hero>div{width:100%}footer{font-size:9px}}
+.install-box{margin:16px 0;padding:14px;border-radius:14px;background:#131b26;border:1px solid #caff4355;display:grid;gap:10px}
+.install-box[hidden]{display:none}
+.install-cta{background:var(--lime);color:#091005;font:800 14px Arial;padding:13px 16px;border-radius:10px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.install-cta:active{filter:brightness(.92)}
+.install-note{font-size:12px;color:#c9d6e4;margin:0;line-height:1.45}
 .escuela{margin-top:36px}.escuela small{color:#6cdaff;letter-spacing:.18em}.escuela h2{font:italic 900 clamp(24px,3vw,42px) Arial;margin:8px 0 20px}.vistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.vistas figure{margin:0;overflow:hidden;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(120deg,#16283e,#101520)}.vistas img{width:100%;display:block}.vistas figcaption{padding:20px;color:#e1eaf5;line-height:1.6}.vistas b{display:block;color:#66ddff;margin-bottom:8px;letter-spacing:.08em}.vistas figure+figure b{color:#ffcb52}.vistas a{display:block}.vistas a:hover{filter:brightness(1.15)}</style></head>
 <body>
 <header><img src="logo.png" alt="RODRICGT3 Videogame"><b>VIDEOGAME</b><a href="#controls">Controles</a></header>
 <main>
-<div class="hero"><div><small>CONTRARRELOJ　/　PEGASO + SIERRA + TOKYO NEON</small><h1>RODRICGT3<span>VIDEOGAME</span></h1><p>16 autos · 3 circuitos · 4 ambientes · 5 horarios y climas</p><div class="actions"><a class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Cómo instalar</a></div></div></div>
+<div class="hero"><div><small>CONTRARRELOJ　/　PEGASO + SIERRA + TOKYO NEON</small><h1>RODRICGT3<span>VIDEOGAME</span></h1><p>16 autos · 3 circuitos · 4 ambientes · 5 horarios y climas</p><div class="actions"><a id="playLink" class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Cómo instalar</a></div></div></div>
 <div class="escuela"><small>ESCUELA DE MANEJO</small><h2>Cómo tomar una curva cerrada</h2>
 <div class="vistas">
 <figure><a href="mobile.jpg"><img src="mobile.jpg" alt="Vista móvil con volante y freno abajo a la izquierda"></a><figcaption><b>01　TELÉFONO</b>Suelta el acelerador. Mantén pulsado el freno izquierdo y desliza ese mismo dedo hacia donde quieras girar. Al salir, suelta el freno y acelera.</figcaption></figure>
 <figure><a href="desktop.jpg"><img src="desktop.jpg" alt="Vista de PC con teclado y telemetría"></a><figcaption><b>02　TECLADO</b>Suelta W. Pulsa <kbd>S + A</kbd> para cerrar a la izquierda o <kbd>S + D</kbd> a la derecha. También sirven ↓ + ← o ↓ + →. Suelta el freno y acelera al salir.</figcaption></figure>
 </div></div><section>
 <article id="install"><h2 id="title">Instala el juego</h2><div class="platforms"><button>iPhone / iPad</button><button>Android</button><button>PC / Mac</button></div>
-<ol id="steps" aria-live="polite"></ol><p>El resto de los autos se descarga en segundo plano si tienes espacio. Necesitas conexión a internet y un navegador con WebGL 2.</p></article>
+<div id="installBox" class="install-box" hidden><button id="installAction" class="install-cta" type="button"></button><p id="installHint" class="install-note"></p></div>
+<ol id="steps" aria-live="polite"></ol><p>Una vez instalado o cargado, el juego y sus pistas funcionan sin conexión. El resto de los autos se descarga en segundo plano si tienes espacio. Requiere un navegador con WebGL 2.</p></article>
 <article id="controls"><h2>Controles</h2><dl id="buttons"></dl><p id="note"></p></article>
 </section></main>
 <footer><span>RODRICGT3 VIDEOGAME　/　PEGASO + SIERRA + TOKYO</span><a href="juego.html">ENTRAR AL GARAJE ↗</a></footer>
@@ -50,9 +56,49 @@ const guide=[
 ['Instala en iPhone o iPad','Abre esta página en <b>Safari</b> y toca <b>Compartir</b>. Si no aparece, abre el menú de página.','Elige <b>Agregar a Inicio</b>. Si aparece la opción <b>Abrir como app web</b>, actívala.','Toca <b>Agregar</b>. Abre RODRICGT3 desde Inicio y gira el teléfono en horizontal.'],
 ['Instala en Android','Abre esta página en <b>Chrome</b> y toca los tres puntos de la esquina superior derecha.','Elige <b>Agregar a la pantalla principal</b> y luego <b>Instalar</b> o <b>Crear acceso directo</b>, según tu navegador.','Confirma y abre RODRICGT3 desde Inicio. Gira el teléfono y pulsa <b>Conducir</b>.'],
 ['Juega en tu computadora','Pulsa <b>Jugar ahora</b> para entrar directamente desde el navegador.','Para instalar, abre el menú de Chrome y busca <b>Instalar página como aplicación</b> en Guardar y compartir. En Safari para Mac usa <b>Archivo → Agregar al Dock</b>.','Si la opción no aparece, guarda la página en favoritos. Puedes jugar sin instalar.']];
-const devices=document.querySelectorAll('button');
+const isIOS=/iPhone|iPod|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!/Android/i.test(navigator.userAgent);
+const isAndroid=/Android/i.test(navigator.userAgent);
+const isMobile=isIOS||isAndroid;
+const isStandalone=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const playLink=document.getElementById('playLink');
+const installBox=document.getElementById('installBox');
+const installAction=document.getElementById('installAction');
+const installHint=document.getElementById('installHint');
+let deferredPrompt=null,currentTab=isIOS?0:isAndroid?1:2;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;renderInstallBox(currentTab)});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;installHint.textContent='¡Instalado! Abre RODRICGT3 desde tu pantalla de inicio.'});
+if(isMobile&&!isStandalone&&playLink){
+ playLink.innerHTML='Instalar para jugar <span>↓</span>';
+ playLink.href='#install';
+ playLink.onclick=e=>{e.preventDefault();document.getElementById('install').scrollIntoView({behavior:'smooth'});if(isAndroid&&deferredPrompt)deferredPrompt.prompt()};
+}
+function renderInstallBox(i){
+ currentTab=i;
+ if(i===2){installBox.hidden=true;return}
+ installBox.hidden=false;
+ if(i===1){
+  installAction.textContent=deferredPrompt?'Instalar app ahora':'Instalar en Android';
+  installHint.textContent=deferredPrompt?'Pulsa el botón para instalar RODRICGT3 directamente en tu teléfono.':'Si no aparece la ventana automática, abre el menú ⋮ del navegador y toca "Instalar aplicación".';
+  installAction.onclick=async()=>{
+   if(deferredPrompt){deferredPrompt.prompt();const res=await deferredPrompt.userChoice.catch(()=>null);if(res?.outcome==='accepted')deferredPrompt=null;renderInstallBox(1)}
+   else installHint.textContent='Abre el menú ⋮ arriba a la derecha en Chrome y toca "Instalar aplicación" o "Agregar a pantalla principal".';
+  };
+ }else{
+  installAction.textContent='Compartir para instalar (Agregar a Inicio)';
+  installHint.textContent='Se abrirá la hoja de compartir de iOS: desliza y toca "Agregar a Inicio" para jugar en pantalla completa.';
+  installAction.onclick=async()=>{
+   if(navigator.share){
+    try{await navigator.share({title:'RODRICGT3 Videogame',text:'Instala RODRICGT3 Videogame tocando "Agregar a Inicio"',url:location.href.split('#')[0]})}catch{}
+   }else{
+    installHint.textContent='Abre esta página en Safari y toca el botón Compartir (cuadrado con flecha) → "Agregar a Inicio".';
+   }
+  };
+ }
+}
+const devices=document.querySelectorAll('.platforms button');
 function show(i){
  devices.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ renderInstallBox(i);
  document.querySelector('#title').textContent=guide[i][0];
  document.querySelector('#steps').innerHTML=guide[i].slice(1).map(t=>'<li><span>'+t+'</span></li>').join('');
  let actions=['Acelerar','Girar','Freno y reversa','Freno de mano','Cámara (Capó)','Reiniciar / Audio','Ambiente / Pausa'];
@@ -60,5 +106,6 @@ function show(i){
  document.querySelector('#buttons').innerHTML=actions.map((t,k)=>'<div><dt>'+t+'</dt><dd>'+values[k]+'</dd></div>').join('');
  document.querySelector('#note').textContent=i===2?'Arrastra el ratón para mirar alrededor del auto. Pulsa H para ocultar o mostrar los controles en pantalla. Al entrar por primera vez tendrás un tutorial interactivo en pista.':'Usa los dos pulgares. También puedes deslizar sobre el freno mientras lo mantienes pulsado. Ajusta la sensibilidad desde ☰ Ajustes y repite el tutorial con ?.'}
 devices.forEach((b,i)=>b.onclick=()=>show(i));
-show(/iPhone|iPod|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!/Android/i.test(navigator.userAgent)?0:/Android/i.test(navigator.userAgent)?1:2)
+show(currentTab);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
