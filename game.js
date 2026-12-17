@@ -5388,15 +5388,15 @@ function setNpcCount(n){
 const curvature=pts.slice(0,N).map((_,i)=>tang[(i+N-4)%N].angleTo(tang[(i+4)%N])/8);
 function matchPace(r,level,slot){
  const margin=1-slot*.005;
- r.power=spec.accel*[.88,.97,1.0][level]*margin;
- const grip=spec.grip*[.78,.93,1.0][level]*margin;
- const limit=spec.limit*[.88,.97,1.0][level];
+ r.power=spec.accel*[.92,1.00,1.04][level]*margin;
+ const grip=spec.grip*[1.02,1.22,1.38][level]*margin;
+ const limit=spec.limit*[.92,1.00,1.04][level];
  const speeds=r.pace??=new Float32Array(N);
  for(let i=0;i<N;i++)speeds[i]=Math.min(limit,Math.sqrt(grip/Math.max(.001,curvature[i])));
  // Dos recorridos para propagar frenadas y aceleraciones a través de la meta.
  for(let j=2*N-1;j>=0;j--){
   const i=j%N;
-  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[8,9.5,11][level]))
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[9.5,12,14.5][level]))
  }
  for(let j=0;j<2*N;j++){
   const i=j%N,v=speeds[(i+N-1)%N];
@@ -5405,9 +5405,9 @@ function matchPace(r,level,slot){
  const best=Number(carLaps[trackId+':'+active]);
  let seconds=0;
  for(const speed of speeds)seconds+=1/speed;
- const goal=best*[1.12,1.01,.99][level]/margin;
- r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.35,1):1;
- r.reaction=[.42,.22,.12][level]+slot*.03
+ const goal=best*[1.08,.99,.95][level]/margin;
+ r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.65,1.15):1;
+ r.reaction=[.35,.18,.08][level]+slot*.025
 }
 function npcAccel(r,speed,mult=1){
  return r.power*mult*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
@@ -5882,15 +5882,11 @@ function launchNotice(name){
  label.style.whiteSpace=name?'nowrap':''
 }
 function holdGrid(dt){
- // Tu propio Launch detiene tu auto; el de un NPC carga 1-5s sin congelar la carrera.
- if(launchHold){
-  rpm=mix(rpm,8250+620*Math.sin(performance.now()*.055),dt*24);
-  return true
- }
+ if(launchHold)rpm=mix(rpm,8250+620*Math.sin(performance.now()*.055),dt*24);
  if(!npcCharging&&raceClock>=nextLaunch){
   const r=rivals.find(r=>!r.finish&&raceClock>=r.launchAt&&r.speed>4&&
    r.pace[(Math.floor(r.s)+12)%N]*r.factor>r.speed+.5);
-  if(!r){nextLaunch=raceClock+.35;return false}
+  if(!r){nextLaunch=raceClock+.35;return}
   npcCharging=r;r.launchAt=Infinity;chargeRemaining=1+Math.random()*2.5;r.revNext=0;
   showBoost(r);npcLaunchSound(r,'rev')
  }
@@ -5898,7 +5894,7 @@ function holdGrid(dt){
   chargeRemaining-=dt;
   boostBar.style.transform='scaleX('+clamp(1-chargeRemaining/Math.max(.01,chargeDuration),0,1).toFixed(3)+')';
   if(chargeRemaining>0&&raceClock>=npcCharging.revNext){
-   npcCharging.revNext=raceClock+.42;npcLaunchSound(npcCharging,'rev');
+   npcCharging.revNext=raceClock+.1;npcLaunchSound(npcCharging,'rev');
   }
   if(chargeRemaining<=0){
    npcLaunchSound(npcCharging,'pop');
@@ -5907,9 +5903,7 @@ function holdGrid(dt){
    boostNotice.classList.add('released');
    boostHide=setTimeout(hideBoost,900)
   }
-  return true
  }
- return false
 }
 function startLaunchHold(pid){
  if(gameMode==='drift'||npcCharging)return;
@@ -6143,7 +6137,8 @@ onkeyup=e=>{keys[e.code]=false;if((e.code==='KeyL'||e.code==='ShiftLeft'||e.code
 const stamp=t=>new Date(t*1000).toISOString().slice(14,23);
 function physics(dt){
  if(phase&&phase!=='running')return;
- if(phase&&holdGrid(dt))return;
+ if(phase)holdGrid(dt);
+ if(phase&&(launchHold||npcCharging))dt*=.22;
  if(phase){raceClock+=dt;time=raceClock}
  let gas=!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back=!!(held.stop!=null||keys.KeyS||keys.ArrowDown),hand=!!keys.Space||held.drift!=null,
  turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
@@ -6712,7 +6707,8 @@ function frame(now){
  }
  camera.fov=lookingBack?83:(hood?73:48)+f*22+launchSmooth*11;camera.updateProjectionMatrix();fx.uniforms.velocity.value=Math.min(1.45,f+launchSmooth*.68);
  if(gameMode==="race"){camera.updateMatrixWorld();locateGhost()}
- if(!npcCharging&&!(phase&&launchHold)){effects(dt);weatherFX(dt);gust(dt)}updateHoloFX(dt,now);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);schedule()}
+ const simDt=(phase&&(launchHold||npcCharging))?dt*.22:dt;
+ effects(simDt);weatherFX(simDt);gust(dt);updateHoloFX(dt,now);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);schedule()}
 installVehicle(await buildCar(glb,active),active);glb=null;
 
 try{mode=Number(localStorage.getItem('cgWeather'))&3;const ht=clamp(Number(localStorage.getItem('cgHorario'))||0,0,4);timeMode=tokyo?(ht>=2?ht:2):ht}catch{}
