@@ -5,7 +5,7 @@ function montarCatalogo(actual,elegir,cambiarPista,trackId){
  function mostrar(n){
    index=(n+keys.length)%keys.length;
    const key=keys[index],v=lineup[key];
-   el('foto').src='autos/'+key+'.jpg?v=15';
+   el('foto').src='autos/'+key+'.jpg?v=19';
    el('marca').textContent=v.brand;
    el('modelo').textContent=v.name;
    el('pais').textContent=v.country;
@@ -38,7 +38,7 @@ function montarCatalogo(actual,elegir,cambiarPista,trackId){
  rail.onpointerup=rail.onpointercancel=()=>{drag=null};
  keys.forEach((key,i)=>{
    const v=lineup[key],card=document.createElement('button');
-   card.innerHTML='<img alt="" src="autos/'+key+'.jpg"><span>'+v.name+'</span>';
+   card.innerHTML='<img alt="" src="autos/'+key+'.jpg?v=19"><span>'+v.name+'</span>';
    card.onclick=()=>mostrar(i);rail.append(card)
  });
  el('coleccion').onclick=()=>{dialog.showModal();mostrar(keys.indexOf(actual()))};

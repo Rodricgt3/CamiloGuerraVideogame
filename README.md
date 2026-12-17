@@ -60,3 +60,9 @@ El catálogo guarda los GLB en Cache Storage sobre HTTPS cuando hay espacio y el
 - [koenigsegg jesko attack](https://sketchfab.com/3d-models/koenigsegg-jesko-attack-81f2ddc21a8a46ac8f3e811ee30c6805) · amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) · adaptación de ruedas y materiales.
 
 - [2018 | Apollo Intensa Emozione](https://sketchfab.com/3d-models/2018-apollo-intensa-emozione-03a9414deaea470b96e7af94414fef4e) · kevin (ケビン) (https://sketchfab.com/sohyalebret) · CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) · adaptación de ruedas y materiales.
+
+## Contra NPC
+
+En Modo → Conducción selecciona Contra NPC y la dificultad. Una vuelta contra tres rivales. Saltar, Intro o Espacio omiten la presentación. El orden se calcula por avance acumulado, con tiempos de meta en el reloj de simulación. Al terminar el jugador, se simula el resto de los rivales hasta meta. La revancha vuelve a sortear la parrilla.
+
+Pausa → Conducción → Desgaste visual por choques activa las marcas sin cambiar las físicas. Se borran al reiniciar o desactivar la opción.

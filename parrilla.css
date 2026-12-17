@@ -1,0 +1,65 @@
+#gameModes{flex-wrap:wrap}
+#gameModes button{min-width:74px}
+#gp{position:fixed;inset:0;z-index:9;pointer-events:none;font:700 13px Arial;letter-spacing:0;color:white;--gold:#ffcf42;--ice:#64eaff;--edge:max(14px,env(safe-area-inset-left))}
+#gp[hidden],body.lobby #gp,body:has(#options:not([hidden])) #gp,body.competicion aside :is(#history,#lap,#lastLap,#bestLap),body.competicion #msg{display:none!important}
+body.competicion aside #map{left:calc(var(--edge) + clamp(139px,19vw,222px));top:8px;bottom:auto;width:min(16vw,24dvh)}
+body.previa :is(#drive,#toolbar,aside,#controlsRef),body.finalGP :is(#drive,#toolbar,aside){visibility:hidden}
+#gp button{pointer-events:auto;touch-action:manipulation;padding:12px 20px;font:bold 14px Arial;background:#223149;border:1px solid #ffffff4d}
+#gp button:active{transform:scale(.95)}
+#gp #salto,#gp #otra{background:var(--gold);color:#0d1726}
+#salto{position:absolute;right:max(4vw,env(safe-area-inset-right));bottom:8%}
+#orden{position:absolute;top:max(9px,env(safe-area-inset-top));left:var(--edge);width:clamp(132px,18vw,210px);font-size:clamp(10px,1.23vw,14px);font-variant-numeric:tabular-nums}
+#orden>div{padding:4px 7px;background:#081427db;display:flex;align-items:center;gap:6px;margin-bottom:2px;border-left:3px solid #fff4;white-space:nowrap}
+#orden>div:first-child{font:italic 900 1.55em Arial;border-color:var(--gold)}
+#orden span{margin-left:auto;font:800 .56em Arial;color:var(--gold)}
+#orden i{color:var(--gold);width:1em}
+#orden .yo{background:var(--ice);border-color:white;color:#061726}
+#orden .yo i{color:inherit}
+#orden img{width:23%;aspect-ratio:2;object-fit:cover;border-radius:2px}
+#orden label{overflow:hidden;text-overflow:ellipsis;padding:0}
+.previa #gp{background:linear-gradient(#03112777,transparent 30%,transparent 70%,#040c1dd6)}
+#gpTitle{position:absolute;bottom:8%;left:var(--edge);text-transform:uppercase;color:var(--ice);letter-spacing:.16em;font-size:clamp(10px,1.4vw,16px)}
+#gpTitle strong{display:block;color:white;font:italic 900 min(5vw,9vh) Arial;letter-spacing:-.04em}
+#signal{position:absolute;top:12%;left:50%;transform:translateX(-50%);font:italic 1000 min(12vw,18vh) Arial;text-shadow:0 4px 18px #000b;color:var(--gold)}
+#finishGP{position:absolute;inset:0;background:radial-gradient(ellipse at top,#184469e6,#040915fa 85%);pointer-events:auto;display:grid;align-content:center;justify-items:center;gap:2dvh;overflow:auto}
+#finishGP[hidden]{display:none}
+#finishGP h2{font:italic 1000 min(6vw,9vh) Arial;margin:0;color:var(--gold)}
+#stepsGP{display:flex;align-items:end;gap:1vw;width:min(83vw,930px);text-align:center}
+#stepsGP div{width:33%;background:linear-gradient(#283f5d,#101a2f);border-top:3px solid #bccfe6;padding-bottom:1vh;animation:rise .48s ease-out;font-size:min(2.1vw,3.5vh)}
+#stepsGP div:nth-child(2){border-color:var(--gold);padding-bottom:6vh;background:linear-gradient(#775827,#1c2231)}
+#stepsGP div:last-child{border-color:#dd8658;padding-bottom:0}
+#stepsGP img{display:block;width:100%;height:min(11vw,19vh);object-fit:cover}
+#stepsGP b{display:block;font:italic 900 min(3vw,5vh) Arial}
+#stepsGP small{font:700 .85em monospace}
+#stepsGP .yo,#cuarto.yo{color:var(--ice)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:reduce){#stepsGP div{animation:none}}
+.filmGP #finishGP{display:none}
+.filmGP #gpTitle{bottom:5%;font-size:13px}
+.filmGP #gpTitle strong{font-size:clamp(19px,3vw,44px)}
+.finalGP #gpTitle,.finalGP #salto{display:none}
+.finalGP.filmGP #gpTitle,.finalGP.filmGP #salto{display:block}
+#skillGP{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+#skillGP select{color:white;background:#172c49;border:1px solid #6aceff;border-radius:6px;padding:8px;font:bold 14px Arial}
+#orden>div{border-left-color:var(--team,#ffffff55)}
+#orden .yo{color:#081a27}
+#gpTitle strong{white-space:nowrap}
+body:is(.previa,.finalGP) #controlsHud{display:none!important}
+#skillGP[hidden]{display:none}
+#home #list #modoBtn{--accent:#18488a;--glint:#68edff;gap:.5vw;padding:0 1vw}
+#modoBtn small{font:bold clamp(8px,.9vw,13px) Arial;color:#84edff;margin:0}
+#home #list #nombreModo{font:italic 900 clamp(10px,1.42vw,22px) Arial;white-space:nowrap}
+@media(orientation:landscape){
+ #home #list{grid-template-columns:1fr .91fr 1fr 1fr 1.26fr;gap:.65vw}
+ #home #list #modoBtn{grid-column:4;grid-row:1}
+ #home #list #play{grid-column:5}
+ #home #list #coleccion,#home #list #garage,#home #list #pista{font-size:1.48vw;padding:0 .8vw}
+ #home #list button span{width:2vw}
+ #home #list #play{font-size:2.28vw}
+}
+@media(orientation:portrait){#home #list #modoBtn{grid-column:1/3;grid-row:3}}
+#gameModes button.active{box-shadow:inset 0 0 0 2px #6defff}
+body.competicion #timing>div:not(:first-child){display:none}
+body.competicion #orden label{color:inherit}
+#orden>div{box-sizing:border-box}
+#gpTitle{text-shadow:0 2px 6px #07142e}
