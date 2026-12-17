@@ -5667,6 +5667,7 @@ function spawnRivals(){
  prepareModels(pool);
  try{sessionStorage.lastGrid=JSON.stringify(pool.slice(0,npcCount))}catch{}
  const hue=Math.random();
+ for(let i=grid.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[grid[i],grid[j]]=[grid[j],grid[i]]}
  grid.forEach((r,i)=>{
   r.distance=-(3+i*3);r.finish=null;r.s=N+r.distance;r.lane=r.targetLane=i%2?2.8:-2.8;
   r.rank=r.prevRank=i+1;
