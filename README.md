@@ -1,4 +1,4 @@
-# Camilo Guerra Cars — Pegaso
+# RODRICGT3 Videogame — Pegaso & Sierra
 
 Simulador estático para navegador con WebGL 2. No necesita compilación ni dependencias externas.
 

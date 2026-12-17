@@ -417,31 +417,215 @@ aside footer em#gear {
   }
 }
 
-/* Options / Settings Controls Reference & Replay Button */
-.opts-actions {
+/* Options / Settings Submenus — Sporty, Sleek & Youthful */
+#options[data-panel="prefs"] {
+  background: linear-gradient(155deg, rgba(12, 20, 34, 0.95), rgba(7, 11, 20, 0.94));
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid var(--cg-volt);
+  border-radius: 20px;
+  padding: 18px;
+  width: min(450px, 90vw);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(203, 255, 57, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  letter-spacing: 0.3px;
+}
+
+#options[data-panel="prefs"] h3 {
+  font: italic 900 16px/38px Arial, sans-serif;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #f4f9ff;
+  margin: 0 0 12px;
+}
+
+#options[data-panel="prefs"] #done {
+  border-radius: 999px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 16px;
+  font: italic 900 11px Arial, sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: var(--cg-volt);
+  color: #0e1708;
+  box-shadow: 0 4px 16px rgba(203, 255, 57, 0.3);
+}
+
+#options:not([data-panel="prefs"]) :is(#optTabs, .opt-pane) {
+  display: none !important;
+}
+
+#optTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+#optTabs button {
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: transparent;
+  color: #9cb0c9;
+  font: 800 11px Arial, sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  transition: background 0.18s, color 0.18s, transform 0.12s;
+}
+
+#optTabs button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+#optTabs button[aria-selected="true"] {
+  background: linear-gradient(135deg, var(--cg-volt), #9ee622);
+  color: #0e1607;
+  box-shadow: 0 4px 14px rgba(203, 255, 57, 0.3);
+}
+
+.opt-pane[hidden] {
+  display: none;
+}
+
+.opt-pane.active {
+  animation: cgFadeSlide 0.18s ease-out;
+}
+
+@keyframes cgFadeSlide {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.opt-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.opt-label {
+  display: block;
+  font: 800 10px Arial, sans-serif;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--cg-cyan);
+}
+
+#choices, #horarios {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
   flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+
+#choices button, #horarios button {
+  flex: 1;
+  min-width: 74px;
+  min-height: 38px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font: 700 11px Arial, sans-serif;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #dce7f5;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+#choices button.active, #horarios button.active {
+  background: var(--cg-volt);
+  color: #0e1607;
+  border-color: #ecffa8;
+  font-weight: 900;
+  box-shadow: 0 0 14px rgba(203, 255, 57, 0.35);
+}
+
+.sens-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+#options[data-panel="prefs"] #pct {
+  background: rgba(203, 255, 57, 0.16);
+  border: 1px solid rgba(203, 255, 57, 0.42);
+  color: var(--cg-volt);
+  font: 800 12px monospace;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+#options[data-panel="prefs"] #sens {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cg-volt) 0%, var(--cg-cyan) var(--val, 50%), rgba(255, 255, 255, 0.14) var(--val, 50%));
+  outline: none;
+  margin: 4px 0 12px;
+}
+
+#options[data-panel="prefs"] #sens::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--cg-volt);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 12px rgba(203, 255, 57, 0.6);
+  cursor: pointer;
+}
+
+.sens-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+#options[data-panel="prefs"] .sens-presets button {
+  min-height: 34px;
+  border-radius: 8px;
+  font: 700 11px Arial, sans-serif;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #bfd0e4;
+}
+
+#options[data-panel="prefs"] .sens-presets button.active {
+  background: rgba(59, 230, 255, 0.18);
+  border-color: var(--cg-cyan);
+  color: #fff;
+}
+
+.opts-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .opts-actions button {
-  flex: 1;
-  min-width: 130px;
+  min-height: 40px;
+  border-radius: 10px;
+  font: 800 11.5px Arial, sans-serif;
 }
 
 .opts-actions #menuReturn {
+  grid-column: span 2;
   margin-top: 0 !important;
-}
-
-#choices {
-  flex-wrap: wrap;
-}
-
-#choices button {
-  min-width: 72px;
-  padding: 0 8px;
-  font-size: 11px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 #replayTut {
@@ -457,12 +641,12 @@ aside footer em#gear {
 }
 
 .ctrl-ref {
-  margin: 12px 0 4px;
-  padding: 10px 12px;
+  margin: 0;
+  padding: 12px 14px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  font-size: 11.5px;
+  border-radius: 14px;
+  font-size: 12px;
   line-height: 1.5;
   color: #c2d0e2;
 }
@@ -531,4 +715,102 @@ aside footer em#gear {
     font-size: 10px;
     letter-spacing: 1px;
   }
+}
+
+/* Auto-Landscape on Mobile PWA even when phone is held vertically */
+html.auto-land body {
+  position: fixed !important;
+  top: 0 !important;
+  left: 100vw !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}
+
+html.auto-land #drive {
+  width: 100% !important;
+  height: 100% !important;
+  --left: max(15px, env(safe-area-inset-top));
+  --right: max(15px, env(safe-area-inset-bottom));
+  --low: max(12px, env(safe-area-inset-left));
+  --unit: clamp(1px, calc(.275 * var(--vh)), 1.6px);
+  --pedal: clamp(78px, calc(14 * var(--vw)), 147px);
+}
+
+html.auto-land aside,
+html.auto-land #home,
+html.auto-land #loading {
+  --left: max(15px, env(safe-area-inset-top));
+  --right: max(15px, env(safe-area-inset-bottom));
+  --low: max(12px, env(safe-area-inset-left));
+  --unit: clamp(1px, calc(.275 * var(--vh)), 1.6px);
+}
+
+html.auto-land #drive #throttle {
+  width: clamp(64px, calc(9 * var(--vw)), 104px);
+  height: clamp(84px, calc(26 * var(--vh)), 148px);
+}
+
+html.auto-land #drive #stop {
+  height: clamp(52px, calc(17 * var(--vh)), 90px);
+}
+
+html.auto-land #drive #stick {
+  bottom: calc(var(--low) + clamp(52px, calc(17 * var(--vh)), 90px) + 8px);
+  height: clamp(46px, calc(13 * var(--vh)), 68px);
+}
+
+html.auto-land #toolbar button,
+html.auto-land #drive #drift {
+  width: clamp(40px, calc(12 * var(--vh)), 65px);
+  height: clamp(40px, calc(12 * var(--vh)), 65px);
+}
+
+html.auto-land #toolbar #restart {
+  bottom: calc(var(--low) + clamp(52px, calc(14 * var(--vh)), 74px));
+}
+
+html.auto-land #home {
+  --bar: clamp(42px, calc(10 * var(--vh)), 92px);
+}
+
+html.auto-land #loading img {
+  width: min(calc(65 * var(--vh)), calc(72 * var(--vw)), 380px);
+}
+
+html.auto-land #home #tag {
+  left: calc(var(--edge) + var(--bar) * 2.55 + calc(1.4 * var(--vw)));
+}
+
+html.auto-land #home #list button,
+html.auto-land #home #list #play {
+  height: clamp(44px, calc(12 * var(--vh)), 118px);
+  font-size: clamp(11px, calc(1.85 * var(--vw)), calc(4.2 * var(--vh)));
+}
+
+html.auto-land #home #list #play {
+  height: clamp(50px, calc(14 * var(--vh)), 140px);
+  font-size: min(calc(2.65 * var(--vw)), calc(6 * var(--vh)));
+}
+
+html.auto-land #catalogo[open] {
+  width: min(92%, calc(182 * var(--vh)));
+  height: 88%;
+  font-size: min(calc(1.5 * var(--vw)), calc(2.85 * var(--vh)));
+}
+
+html.auto-land #tutorial {
+  top: max(40px, calc(11 * var(--vh)));
+  width: min(360px, 68%);
+}
+
+html.auto-land #options[data-panel="prefs"] {
+  width: min(440px, 84%);
+  max-height: 86%;
+}
+
+html.auto-land #options[data-panel="garage"] {
+  --row: clamp(56px, calc(16 * var(--vh)), 138px);
+  --side: clamp(150px, calc(22 * var(--vw)), 328px);
 }

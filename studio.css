@@ -1,5 +1,5 @@
 #loading{position:fixed;inset:0;z-index:100;display:grid;place-content:center;text-align:center;justify-items:center;background:radial-gradient(ellipse at center,#1a222a,#05070a 68%);transition:opacity .45s;color:#eef3fa}
-#loading img{width:min(40dvh,45vw,220px);mix-blend-mode:screen}
+#loading img{width:min(65dvh,72vw,380px);mix-blend-mode:screen;margin-bottom:8px}
 #loading progress{width:min(268px,68vw);height:5px;border:0;background:#333e48;accent-color:#ceff43;margin:22px auto}
 progress::-webkit-progress-bar{background:#333e48}progress::-webkit-progress-value{background:#ceff43;transition:width .4s}
 #loading p{font-size:10px;letter-spacing:2px}
@@ -9,7 +9,7 @@ progress::-webkit-progress-bar{background:#333e48}progress::-webkit-progress-val
 button,input,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #home:before{clip-path:none;background:linear-gradient(90deg,#070a0ff7 0%,#090e15e8 19%,#090d13aa 31%,transparent 55%),linear-gradient(transparent 73%,#080a10a6)}
 #list{width:clamp(170px,25vw,365px);gap:clamp(4px,1.1vh,12px);top:50%;transform:translateY(-50%)}
-#list img{justify-self:start;width:min(29dvh,16vw);margin-bottom:1vh}
+#list img{justify-self:start;width:min(44dvh,28vw);margin-bottom:1vh}
 #list button,#list #play{border:1px solid #fff2;border-radius:9px;transform:none;font:bold 15px Arial;letter-spacing:.8px;text-transform:none;background:#1a232d99;display:flex;align-items:center;justify-content:space-between;padding:0 18px;min-height:40px;height:min(8dvh,62px)}
 #list #play{background:#cbff40;color:#111a0c;border:none}
 #list button:hover{border-color:#cbff40;color:#cbff40}

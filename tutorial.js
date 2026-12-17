@@ -61,8 +61,8 @@
       id: 'cam',
       desktop: {
         title: 'Cámara y atajos',
-        desc: 'Pulsa C para vista de capó, 1–5 para clima, R para reiniciar y ESC para pausa.',
-        keys: ['C', '1–5', 'R', 'ESC'],
+        desc: 'Pulsa C para vista de capó, 1–4 para ambiente, R para reiniciar y ESC para pausa.',
+        keys: ['C', '1–4', 'R', 'ESC'],
         button: '¡Listo, a correr!',
       },
       touch: {
@@ -196,7 +196,7 @@
           ['Freno de mano', 'Espacio'],
           ['Cámara (Capó)', 'C'],
           ['Mirar alrededor', 'Arrastrar ratón'],
-          ['Ambiente / Pausa', '1–5  ·  ESC  ·  M Audio  ·  R Reiniciar'],
+          ['Ambiente / Pausa', '1–4  ·  ESC  ·  M Audio  ·  R Reiniciar'],
         ];
 
     ref.innerHTML =
@@ -268,6 +268,44 @@
         if (doneBtn) doneBtn.click();
         window.cgTutorial.replay();
       };
+    }
+
+    // Settings sub-menu tabs
+    const tabs = document.querySelectorAll('#optTabs [data-tab]');
+    const panes = document.querySelectorAll('#options .opt-pane[data-pane]');
+    tabs.forEach(tab => {
+      tab.onclick = () => {
+        const name = tab.dataset.tab;
+        tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+        panes.forEach(p => {
+          const on = p.dataset.pane === name;
+          p.hidden = !on;
+          p.classList.toggle('active', on);
+        });
+      };
+    });
+
+    // Sensitivity presets & live slider sync
+    const sens = $('sens');
+    const presets = document.querySelectorAll('#sensPresets [data-sens]');
+    function syncPresets() {
+      if (!sens) return;
+      const val = Number(sens.value);
+      const min = Number(sens.min || 55), max = Number(sens.max || 145);
+      sens.style.setProperty('--val', `${Math.round(((val - min) / (max - min)) * 100)}%`);
+      presets.forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.sens) - val) <= 4);
+      });
+    }
+    if (sens) {
+      sens.addEventListener('input', syncPresets);
+      presets.forEach(btn => {
+        btn.onclick = () => {
+          sens.value = btn.dataset.sens;
+          sens.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+      });
+      syncPresets();
     }
 
     updateControlsRef(true);

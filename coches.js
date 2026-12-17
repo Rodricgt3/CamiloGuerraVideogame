@@ -10,6 +10,9 @@ const lineup={
  turbo:{brand:'Porsche',name:'911 Turbo',country:'Alemania',angle:0,paint:7,roll:[18,19,20,26],tires:[26],rims:[19,20],trim:[23,28,32,34],glass:2,tail:15,accel:9,grip:14,limit:87},
  c8:{brand:'Chevrolet',name:'Corvette C8',country:'Estados Unidos',angle:0,paint:9,roll:[38,39,40,41],tires:[38],rims:[41],trim:[20,22,24,26,44],glass:48,tail:18,accel:8.5,grip:14,limit:85},
  tesla:{brand:'Tesla',name:'Cybertruck',country:'Estados Unidos',angle:-Math.PI/2,scale:.0181,paint:0,tires:[2],roll:[2],rims:[2],trim:[7],tail:6,glass:3,accel:7.3,grip:11,limit:58},
- revuelto:{brand:'Lamborghini',name:'Revuelto',country:'Italia',scale:1.095,paint:26,tires:[19],roll:[19,22,23],fixed:[21],rims:[23],trim:[29,30],tail:6,glass:16,accel:9.7,grip:14.8,limit:95}
+ revuelto:{brand:'Lamborghini',name:'Revuelto',country:'Italia',scale:1.095,paint:26,tires:[19],roll:[19,22,23],fixed:[21],rims:[23],trim:[29,30],tail:6,glass:16,accel:9.7,grip:14.8,limit:95},
+ carreragt:{brand:'Porsche',name:'Carrera GT Concept',country:'Alemania',file:'models/carreragt.glb',scale:.93,paint:4,tires:[73],roll:[73,74,65,66,13],fixed:[70,71,72],rims:[65],trim:[47,67,52],glass:5,tail:15,accel:9.1,grip:14.9,limit:92},
+ p918:{brand:'Porsche',name:'918 Spyder',country:'Alemania',file:'models/p918.glb',scale:1,paint:0,tires:[39],roll:[39,41,42],fixed:[40,43],rims:[42],trim:[12,32,34,35,1],glass:22,tail:38,accel:9.9,grip:15.5,limit:96},
+ mclaren:{brand:'McLaren',name:'650S',country:'Reino Unido',file:'models/mclaren650s.glb',scale:101,paint:14,tires:[16],roll:[16],fixed:[15],rims:[16],trim:[4,13],glass:11,tail:10,accel:9.3,grip:14.9,limit:91}
 };
 for(let [key,v] of Object.entries(lineup)){v.key=key;v.file??='models/'+key+'.glb'}

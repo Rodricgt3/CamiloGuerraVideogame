@@ -5,21 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090c10">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CG Cars">
+<meta name="apple-mobile-web-app-title" content="RODRICGT3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Camilo Guerra Cars · Pegaso</title>
+<title>RODRICGT3 Videogame · Pegaso</title>
 <script>
 if(!location.search&&(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches))location.replace('./juego.html');
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0a0c0f;color:#f6f8f9;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--lime:#caff43}
 main,header,footer{max-width:1232px;margin:auto;padding:0 max(5vw,env(safe-area-inset-left))}header,footer,.actions,.platforms{display:flex;align-items:center;gap:16px}
-header{height:90px}header img{width:70px;mix-blend-mode:screen}header b,small,footer{font-size:11px;font-weight:750;letter-spacing:1.5px}header a{margin-left:auto}a{color:inherit;text-underline-offset:4px;text-decoration-color:#839095}
+header{height:90px}header img{width:155px;mix-blend-mode:screen}header b,small,footer{font-size:11px;font-weight:750;letter-spacing:1.5px}header a{margin-left:auto}a{color:inherit;text-underline-offset:4px;text-decoration-color:#839095}
 .hero{position:relative;isolation:isolate;background:#141b22;border-radius:22px;overflow:hidden;min-height:clamp(365px,38vw,510px);display:flex;align-items:center;padding:4.5%;border:1px solid #ffffff1c}
 .hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080b10f7,#080c11b8 28%,transparent 59%),linear-gradient(transparent 60%,#090d1459),url(cover.jpg) center 58%/cover}
-small{color:var(--lime)}h1,h2,p{margin:0}h1{font:italic 950 clamp(55px,7.5vw,104px)/.97 Arial;letter-spacing:-.075em;margin:18px 0 12px}p{color:#c4cbd1}h2{font-size:clamp(23px,2.5vw,35px);letter-spacing:-1px;margin-bottom:18px}
+.hero h1 span{display:block;font-size:.34em;letter-spacing:.26em;color:#dfe7ef;font-style:normal;font-weight:800;margin-top:8px}
+small{color:var(--lime)}h1,h2,p{margin:0}h1{font:italic 950 clamp(44px,6.2vw,88px)/.95 Arial;letter-spacing:-.055em;margin:14px 0 12px}p{color:#c4cbd1}h2{font-size:clamp(23px,2.5vw,35px);letter-spacing:-1px;margin-bottom:18px}
 .actions{margin-top:32px;flex-wrap:wrap}.go{background:var(--lime);font-weight:800;color:#091005;text-decoration:none;padding:15px 22px;border-radius:10px}.go span{margin-left:22px}
 section{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;padding:42px 0}
 .platforms{gap:4px;background:#191d21;border-radius:11px;padding:4px}
@@ -28,12 +29,12 @@ button[aria-pressed=true]{background:#353c43;color:white}
 ol{list-style:none;padding:0;counter-reset:step}li{display:flex;gap:16px;margin:18px 0;color:#d1d6da}li:before{counter-increment:step;content:'0' counter(step);color:var(--lime);font:bold 13px monospace;margin-top:5px}li b{color:white}
 dl{margin:0}dl div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff1e}dd{margin:0;color:#bcc6cc;text-align:right;font-size:13px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:center}dt{font-weight:650}kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:6px;background:linear-gradient(180deg,#263140,#151c26);border:1px solid #ffffff30;border-bottom:2px solid #090c11;color:var(--lime);font:700 11px/1 monospace;box-shadow:0 2px 6px #0006}article p{font-size:14px;margin:16px 0}
 footer{padding-block:22px 42px;border-top:1px solid #ffffff1a;color:#afb9bf;justify-content:space-between}
-@media(max-width:760px){section{display:block;padding:26px 0}article+article{margin-top:32px}header{height:70px;font-size:12px;gap:8px}header b{font-size:10px;letter-spacing:.8px}header img{width:46px}.hero{min-height:415px;padding:22px;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#090d12 15%,#090d12df 39%,transparent 66%),url(cover.jpg) 82% 0/auto 68% no-repeat}.actions{margin-top:20px;font-size:14px}.go{flex:1;text-align:center;padding:14px}h1{font-size:54px;margin:6px 0}small{font-size:10px}.hero>div{width:100%}footer{font-size:9px}}
+@media(max-width:760px){section{display:block;padding:26px 0}article+article{margin-top:32px}header{height:70px;font-size:12px;gap:8px}header b{font-size:10px;letter-spacing:.8px}header img{width:115px}.hero{min-height:415px;padding:22px;align-items:flex-end}.hero:before{background:linear-gradient(0deg,#090d12 15%,#090d12df 39%,transparent 66%),url(cover.jpg) 82% 0/auto 68% no-repeat}.actions{margin-top:20px;font-size:14px}.go{flex:1;text-align:center;padding:14px}h1{font-size:48px;margin:6px 0}small{font-size:10px}.hero>div{width:100%}footer{font-size:9px}}
 .escuela{margin-top:36px}.escuela small{color:#6cdaff;letter-spacing:.18em}.escuela h2{font:italic 900 clamp(24px,3vw,42px) Arial;margin:8px 0 20px}.vistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.vistas figure{margin:0;overflow:hidden;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(120deg,#16283e,#101520)}.vistas img{width:100%;display:block}.vistas figcaption{padding:20px;color:#e1eaf5;line-height:1.6}.vistas b{display:block;color:#66ddff;margin-bottom:8px;letter-spacing:.08em}.vistas figure+figure b{color:#ffcb52}.vistas a{display:block}.vistas a:hover{filter:brightness(1.15)}</style></head>
 <body>
-<header><img src="icon-192.png" alt=""><b>CAMILO GUERRA CARS</b><a href="#controls">Controles</a></header>
+<header><img src="logo.png" alt="RODRICGT3 Videogame"><b>VIDEOGAME</b><a href="#controls">Controles</a></header>
 <main>
-<div class="hero"><div><small>CONTRARRELOJ　/　PEGASO + SIERRA</small><h1>CG CARS</h1><p>11 autos · 2 circuitos · 4 ambientes</p><div class="actions"><a class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Cómo instalar</a></div></div></div>
+<div class="hero"><div><small>CONTRARRELOJ　/　PEGASO + SIERRA</small><h1>RODRICGT3<span>VIDEOGAME</span></h1><p>14 autos · 2 circuitos · 4 ambientes · 5 horarios y climas</p><div class="actions"><a class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Cómo instalar</a></div></div></div>
 <div class="escuela"><small>ESCUELA DE MANEJO</small><h2>Cómo tomar una curva cerrada</h2>
 <div class="vistas">
 <figure><a href="mobile.jpg"><img src="mobile.jpg" alt="Vista móvil con volante y freno abajo a la izquierda"></a><figcaption><b>01　TELÉFONO</b>Suelta el acelerador. Mantén pulsado el freno izquierdo y desliza ese mismo dedo hacia donde quieras girar. Al salir, suelta el freno y acelera.</figcaption></figure>
@@ -43,11 +44,11 @@ footer{padding-block:22px 42px;border-top:1px solid #ffffff1a;color:#afb9bf;just
 <ol id="steps" aria-live="polite"></ol><p>El resto de los autos se descarga en segundo plano si tienes espacio. Necesitas conexión a internet y un navegador con WebGL 2.</p></article>
 <article id="controls"><h2>Controles</h2><dl id="buttons"></dl><p id="note"></p></article>
 </section></main>
-<footer><span>CG CARS　/　PEGASO + SIERRA</span><a href="juego.html">ENTRAR AL GARAJE ↗</a></footer>
+<footer><span>RODRICGT3 VIDEOGAME　/　PEGASO + SIERRA</span><a href="juego.html">ENTRAR AL GARAJE ↗</a></footer>
 <script>
 const guide=[
-['Instala en iPhone o iPad','Abre esta página en <b>Safari</b> y toca <b>Compartir</b>. Si no aparece, abre el menú de página.','Elige <b>Agregar a Inicio</b>. Si aparece la opción <b>Abrir como app web</b>, actívala.','Toca <b>Agregar</b>. Abre CG Cars desde Inicio y gira el teléfono en horizontal.'],
-['Instala en Android','Abre esta página en <b>Chrome</b> y toca los tres puntos de la esquina superior derecha.','Elige <b>Agregar a la pantalla principal</b> y luego <b>Instalar</b> o <b>Crear acceso directo</b>, según tu navegador.','Confirma y abre CG Cars desde Inicio. Gira el teléfono y pulsa <b>Conducir</b>.'],
+['Instala en iPhone o iPad','Abre esta página en <b>Safari</b> y toca <b>Compartir</b>. Si no aparece, abre el menú de página.','Elige <b>Agregar a Inicio</b>. Si aparece la opción <b>Abrir como app web</b>, actívala.','Toca <b>Agregar</b>. Abre RODRICGT3 desde Inicio y disfruta directo en horizontal.'],
+['Instala en Android','Abre esta página en <b>Chrome</b> y toca los tres puntos de la esquina superior derecha.','Elige <b>Agregar a la pantalla principal</b> y luego <b>Instalar</b> o <b>Crear acceso directo</b>, según tu navegador.','Confirma y abre RODRICGT3 desde Inicio. Pulsa <b>Conducir</b> para entrar directo.'],
 ['Juega en tu computadora','Pulsa <b>Jugar ahora</b> para entrar directamente desde el navegador.','Para instalar, abre el menú de Chrome y busca <b>Instalar página como aplicación</b> en Guardar y compartir. En Safari para Mac usa <b>Archivo → Agregar al Dock</b>.','Si la opción no aparece, guarda la página en favoritos. Puedes jugar sin instalar.']];
 const devices=document.querySelectorAll('button');
 function show(i){
@@ -55,7 +56,7 @@ function show(i){
  document.querySelector('#title').textContent=guide[i][0];
  document.querySelector('#steps').innerHTML=guide[i].slice(1).map(t=>'<li><span>'+t+'</span></li>').join('');
  let actions=['Acelerar','Girar','Freno y reversa','Freno de mano','Cámara (Capó)','Reiniciar / Audio','Ambiente / Pausa'];
- let values=i===2?['<kbd>W</kbd> <kbd>↑</kbd>','<kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd>','<kbd>S</kbd> <kbd>↓</kbd>','<kbd>ESPACIO</kbd>','<kbd>C</kbd>','<kbd>R</kbd> <kbd>M</kbd>','<kbd>1–5</kbd> <kbd>ESC</kbd>']:['Pedal derecho (GAS)','Desliza el volante','Mantén FRENO / R','Botón violeta (MANO)','Icono de cámara','↻ · Icono de audio','☰ Ajustes · ? Tutorial'];
+ let values=i===2?['<kbd>W</kbd> <kbd>↑</kbd>','<kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd>','<kbd>S</kbd> <kbd>↓</kbd>','<kbd>ESPACIO</kbd>','<kbd>C</kbd>','<kbd>R</kbd> <kbd>M</kbd>','<kbd>1–4</kbd> <kbd>ESC</kbd>']:['Pedal derecho (GAS)','Desliza el volante','Mantén FRENO / R','Botón violeta (MANO)','Icono de cámara','↻ · Icono de audio','☰ Ajustes · ? Tutorial'];
  document.querySelector('#buttons').innerHTML=actions.map((t,k)=>'<div><dt>'+t+'</dt><dd>'+values[k]+'</dd></div>').join('');
  document.querySelector('#note').textContent=i===2?'Arrastra el ratón para mirar alrededor del auto. Pulsa H para ocultar o mostrar los controles en pantalla. Al entrar por primera vez tendrás un tutorial interactivo en pista.':'Usa los dos pulgares. También puedes deslizar sobre el freno mientras lo mantienes pulsado. Ajusta la sensibilidad desde ☰ Ajustes y repite el tutorial con ?.'}
 devices.forEach((b,i)=>b.onclick=()=>show(i));

@@ -1,5 +1,8 @@
 // Se interceptan los gestos del circuito, dejando los selectores nativos del garaje.
 (()=>{
+ const syncOrient=()=>{const cw=document.documentElement.clientWidth,ch=document.documentElement.clientHeight,land=matchMedia('(pointer:coarse)').matches&&ch>cw;document.documentElement.classList.toggle('auto-land',land);const w=land?ch:cw,h=land?cw:ch;document.documentElement.style.setProperty('--vw',(w/100)+'px');document.documentElement.style.setProperty('--vh',(h/100)+'px')};
+ syncOrient();addEventListener('resize',syncOrient);
+ try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}
  const lock=e=>{if(e.cancelable)e.preventDefault()};
  const race=document.getElementById('drive');
  for(const name of ['touchstart','touchmove','touchend'])race.addEventListener(name,lock,{passive:false});

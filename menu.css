@@ -4,8 +4,8 @@ body.lobby:not(.editing) #home:before{background:linear-gradient(#050913e8,trans
 body.lobby:has(#options:not([hidden])) #home{visibility:hidden}
 body.lobby details{display:none}
 #home #list{inset:0 var(--edge) max(4dvh,env(safe-area-inset-bottom));width:auto;transform:none;grid-template-columns:1fr 1fr 1.1fr 1.32fr;align-content:end;gap:1vw;align-items:end}
-#home #list img{position:absolute;top:2dvh;left:0;width:var(--bar);border-radius:16%;mix-blend-mode:normal;box-shadow:0 0 0 1px #fff3}
-#home #tag{position:absolute;left:calc(var(--edge) + var(--bar) + 1.3vw);top:2dvh;right:auto;bottom:auto;text-align:left;height:var(--bar);display:flex;flex-direction:column-reverse;justify-content:center}
+#home #list img{position:absolute;top:2.2dvh;left:0;width:calc(var(--bar) * 2.55);border-radius:8px;mix-blend-mode:screen;box-shadow:none}
+#home #tag{position:absolute;left:calc(var(--edge) + var(--bar) * 2.55 + 1.4vw);top:2dvh;right:auto;bottom:auto;text-align:left;height:var(--bar);display:flex;flex-direction:column-reverse;justify-content:center}
 #home #tag b{font:italic 1000 clamp(16px,3.4vw,6dvh) Arial;letter-spacing:-.045em;text-transform:uppercase}
 #home #tag small,#list #pista small{display:block;font:bold clamp(8px,1vw,14px) Arial;letter-spacing:.11em;color:#65dfff}
 #home #list button,#home #list #play{
@@ -61,7 +61,7 @@ dialog button{touch-action:manipulation;background:#26384d;font-size:clamp(12px,
 #circuitos>button{display:block;text-align:left;margin-top:2vmin;width:100%;font:italic 900 5vmin Arial;padding:3vmin 10vw 3vmin 3vmin;background:linear-gradient(120deg,#214666,#112034);border-left:4px solid #44749d}
 #circuitos small{display:block;font:normal 14px Arial}
 #circuitos [aria-pressed=true]{border-color:#ffbc29;color:#ffcf43}
-@media(orientation:portrait){
+@media(orientation:portrait) and (pointer:fine){
  #home #list{grid-template-columns:1fr 1fr}
  #home #list #pista,#home #list #play{grid-row:2;grid-column:auto}
  #home #list button,#home #list #pista,#home #list #play{height:9dvh;font-size:3.5vw;justify-content:center}
@@ -89,8 +89,8 @@ dialog{letter-spacing:normal}
 #catalogo #fichas span{letter-spacing:0}
 #catalogo #fichas img{pointer-events:none}
 #catalogo #fichas button{touch-action:none}
-@media(orientation:portrait){#catalogo #expositor>div,#catalogo #expositor section{width:45%}}
-@media(orientation:landscape){#catalogo[open]{width:min(91vw,182dvh);font-size:min(1.5vw,2.85dvh)}}
+@media(orientation:portrait) and (pointer:fine){#catalogo #expositor>div,#catalogo #expositor section{width:45%}}
+@media(orientation:landscape),(pointer:coarse){#catalogo[open]{width:min(91%,182dvh);font-size:min(1.5vw,2.85dvh)}}
 
 #fichas .local span:before{content:"● ";color:#69ffb3}
 
