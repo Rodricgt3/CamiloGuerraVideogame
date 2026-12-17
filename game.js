@@ -5266,7 +5266,7 @@ if($('editCtrlBtnDrive'))$('editCtrlBtnDrive').onclick=enterCtrlEditor;
 if($('ctrlSave'))$('ctrlSave').onclick=()=>exitCtrlEditor(true);
 if($('ctrlReset'))$('ctrlReset').onclick=()=>{try{localStorage.removeItem('cgTouchLayout')}catch{}applyTouchLayout()};
 stick.onpointerdown=e=>{if(editingControls){beginCtrlDrag(stick,e);return}if(!ready||paused)return;let rect=stick.getBoundingClientRect();steeringOrigin=rect.left+rect.width/2;stickID=e.pointerId;moveStick(e)};
-let gameMode='race',driftScore=0,driftBest=0,dragBest=Infinity,dragDone=false;
+let gameMode='race',driftScore=0,driftCombo=0,driftShowT=0,driftBest=0,dragBest=Infinity,dragDone=false;
 try{driftBest=+localStorage.getItem('cgDriftBest_'+trackId)||0;dragBest=+localStorage.getItem('cgDragBest_'+trackId)||Infinity}catch{}
 let ghostData=null,ghostRec=[],ghostLastT=-1;
 try{ghostData=JSON.parse(localStorage.getItem('cgGhost_'+trackId)||'null')}catch{}
@@ -5295,15 +5295,37 @@ function makeRivalCar(col){
  }
  return g;
 }
-const rivals=[0,1,2].map(i=>({mesh:makeRivalCar(rivalPalette[i]),s:0,lane:0,targetLane:0,speed:36,baseSpeed:38+i*4,bumpV:0}));
+const rivals=[0,1,2].map(i=>({mesh:group(),fallback:makeRivalCar(rivalPalette[i]),real:null,key:'',s:0,lane:0,targetLane:0,speed:36,baseSpeed:38+i*4,bumpV:0}));
+for(const r of rivals)r.mesh.add(r.fallback);
+async function loadRivalModel(r,rk){
+ try{
+  const buf=await get(lineup[rk].file);
+  if(r.key!==rk)return;
+  const g=(await new Promise((res,rej)=>loader.parse(buf,'',res,rej))).scene;
+  if(r.key!==rk){releaseVehicle(g);return}
+  const box3=new T.Box3().setFromObject(g),sz=box3.getSize(V()),ct=box3.getCenter(V());
+  const sc=(lineup[rk].length||4.5)/Math.max(.1,sz.z);
+  g.scale.setScalar(sc);
+  g.position.set(-ct.x*sc,-box3.min.y*sc,-ct.z*sc);
+  if(r.real){r.mesh.remove(r.real);releaseVehicle(r.real)}
+  r.real=g;r.fallback.visible=false;r.mesh.add(g);
+ }catch{}
+}
 function spawnRivals(){
  const lanes=[-4.4,4.4,0],keysList=Object.keys(lineup).filter(k=>k!==active);
+ for(let i=keysList.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[keysList[i],keysList[j]]=[keysList[j],keysList[i]]}
  rivals.forEach((r,i)=>{
-  const rk=keysList[Math.floor(rand()*keysList.length)]||'porsche';
+  const rk=keysList[i%keysList.length]||'porsche';
   r.name=lineup[rk]?.name||'GT3';
   r.s=(7+i*7)%N;r.lane=r.targetLane=lanes[i];
   r.baseSpeed=36+rand()*16;r.speed=r.baseSpeed;r.bumpV=0;
   r.mesh.visible=gameMode==='race';
+  if(r.key!==rk){
+   r.key=rk;
+   if(r.real){r.mesh.remove(r.real);releaseVehicle(r.real);r.real=null}
+   r.fallback.visible=true;
+   loadRivalModel(r,rk);
+  }
  });
 }
 function updateRivals(dt){
@@ -5399,7 +5421,7 @@ smoke.frustumCulled=false;smoke.count=0;scene.add(smoke);
 let debris=[],smokeP=[];
 function crash(px,pz,nx,nz,hit){
  if(hit<1.9||cool>0)return;
- cool=.18;shock=clamp(hit/13,.2,1);buzz([24,18,38]);if(gameMode==='drift')driftScore=Math.floor(driftScore*.5);
+ cool=.18;shock=clamp(hit/13,.2,1);buzz([24,18,38]);if(gameMode==='drift'){driftScore=Math.floor(driftScore*.5);driftCombo=0;driftShowT=1.2;$('msg').textContent='¡CHOQUE! -50% DRIFT'}
  for(let i=0;i<12+shock*48;i++){
  let sp=rand()*7,lat=rand()*14-7;
  debris.push({p:V(px,.22+rand()*.35,pz),v:V(nx*sp+nz*lat,rand()*4,-nx*lat+nz*sp),life:.12+rand()*.44})}
@@ -5459,7 +5481,7 @@ let hood=false,keys={},audio,motor,mute=false;
 function reset(){
  x=pts[0].x;z=pts[0].z;yaw=camYaw=0;u=v=spin=steer=ax=ay=idx=time=checkpoint=bump=0;rpm=950;gear=count=1;started=false;
  launchLeft=1;launchHold=false;launchPID=null;launchTimer=0;launchSmooth=0;$('drift')?.classList.remove('used','boosting','holding');
-  driftScore=0;dragDone=false;ghostRec=[];ghostLastT=-1;spawnRivals();
+  driftScore=0;driftCombo=0;driftShowT=0;dragDone=false;ghostRec=[];ghostLastT=-1;spawnRivals();
  laps.length=0;$('lapList').replaceChildren();shock=cool=0;debris=[];sparks.count=0;$('msg').textContent=hint();window.cgTutorial?.onReset()}
 reset();
 function sound(){
@@ -5516,9 +5538,16 @@ function physics(dt){
  if(dist>144)next=nearest(x,z);
  updateRivals(dt);
  collide(next);if(next>=N*(checkpoint+1)/4&&next<N*(checkpoint+1)/4+4)checkpoint++;
- if(gameMode==='drift'&&Math.abs(v)>1.6&&speed>6){
-  driftScore+=Math.round(Math.abs(v)*speed*dt*2.6);
-  if(driftScore>driftBest){driftBest=driftScore;try{localStorage.setItem('cgDriftBest_'+trackId,driftBest)}catch{}}
+ if(gameMode==='drift'){
+  if(Math.abs(v)>1.6&&speed>6){
+   const g=Math.max(1,Math.round(Math.abs(v)*speed*dt*2.6));
+   driftScore+=g;driftCombo+=g;driftShowT=1.1;
+   $('msg').textContent='DRIFT  +'+driftCombo+' PTS';
+   if(driftScore>driftBest){driftBest=driftScore;try{localStorage.setItem('cgDriftBest_'+trackId,driftBest)}catch{}}
+  }else if(driftShowT>0){
+   driftShowT=Math.max(0,driftShowT-dt);
+   if(driftShowT===0){driftCombo=0;$('msg').textContent=''}
+  }
  }
  if(gameMode==='drag'&&!dragDone){
   const dist=pts[0].z-z;
@@ -5551,7 +5580,9 @@ function hud(){
  if(hudCache.w!==wPct){hudCache.w=wPct;$('fill').style.width=wPct}
  if(hudCache.bc!==barCol){hudCache.bc=barCol;$('fill').style.background=barCol}
  if(!touchUI()){
-  const ln='VUELTA '+String(count).padStart(2,'0'),tm=stamp(time),fb='MEJOR　'+(isFinite(best)?stamp(best):'--:--.---');
+  const ln=gameMode==='drift'?'MODO DRIFT':'VUELTA '+String(count).padStart(2,'0');
+  const tm=gameMode==='drift'?driftScore+' PTS':stamp(time);
+  const fb=gameMode==='drift'?'RÉCORD　'+driftBest+' PTS':'MEJOR　'+(isFinite(best)?stamp(best):'--:--.---');
   if(hudCache.ln!==ln){hudCache.ln=ln;lapNumber.nodeValue=ln}
   if(hudCache.tm!==tm){hudCache.tm=tm;timer.textContent=tm}
   if(hudCache.fb!==fb){hudCache.fb=fb;fastest.textContent=fb}
@@ -5572,7 +5603,7 @@ function hud(){
  }
  const shiftOn=rpm>7800;
  if(hudCache.sl!==shiftOn){hudCache.sl=shiftOn;$('shiftLed')?.classList.toggle('on',shiftOn)}
- if(gameMode==='drift')setText('currentLap',driftScore+' PTS');
+ if(gameMode==='drift'){setText('currentLap',driftScore+' PTS');setText('bestLap',driftBest+' PTS')}
  if(gameMode==='drag'&&dragDone)setText('lastLap',stamp(dragBest));
  window.cgTutorial?.update({speedKph:+kph,gas:!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back:!!(held.stop!=null||keys.KeyS||keys.ArrowDown),turn:stickID!==null?analog:(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),hand:!!keys.Space,hood,lobby,paused});
 }
