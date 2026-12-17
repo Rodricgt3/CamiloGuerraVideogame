@@ -1,4 +1,4 @@
-const CORE = 'rodricgt3-core-v5';
+const CORE = 'rodricgt3-core-v7';
 const AUTO_CACHE = 'cg-autos-1';
 const ASSETS = [
  './',
@@ -13,6 +13,7 @@ const ASSETS = [
  './motor.js',
  './game.js',
  './parrilla.css',
+ './interfaz.css',
  './three.js',
  './taller.js',
  './menu.css',

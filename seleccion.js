@@ -1,4 +1,4 @@
-function montarCatalogo(actual,elegir,cambiarPista,trackId){
+function montarCatalogo(actual,elegir){
  const el=id=>document.getElementById(id);
  const dialog=el('catalogo'),rail=el('fichas'),keys=Object.keys(lineup);
  let index=0;
@@ -52,13 +52,7 @@ function montarCatalogo(actual,elegir,cambiarPista,trackId){
      e.preventDefault();mostrar(index+(e.key==='ArrowRight'?1:-1));rail.children[index].focus({preventScroll:true})
    }
  };
- el('pista').onclick=()=>el('circuitos').showModal();
- el('circuitos').onkeydown=e=>e.stopPropagation();
- for(const b of document.querySelectorAll('[data-track]')){
-   const same=b.dataset.track===trackId;
-   b.setAttribute('aria-pressed',same);
-   b.onclick=()=>{el('circuitos').close();if(!same)cambiarPista(b.dataset.track)}
- }
+
 }
 
 document.addEventListener('pointerdown',event=>{

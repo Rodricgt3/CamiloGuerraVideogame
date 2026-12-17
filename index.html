@@ -104,8 +104,8 @@ function show(i){
  renderInstallBox(i);
  document.querySelector('#title').textContent=guide[i][0];
  document.querySelector('#steps').innerHTML=guide[i].slice(1).map(t=>'<li><span>'+t+'</span></li>').join('');
- let actions=['Acelerar','Girar','Freno y reversa','Launch Control (1 uso)','Cámara (Capó)','Reiniciar / Audio','Ambiente / Pausa'];
- let values=i===2?['<kbd>W</kbd> <kbd>↑</kbd>','<kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd>','<kbd>S</kbd> <kbd>↓</kbd>','<kbd>L</kbd> <kbd>SHIFT</kbd> (2.5s) · <kbd>ESPACIO</kbd> Drift','<kbd>C</kbd>','<kbd>R</kbd> <kbd>M</kbd>','<kbd>1–4</kbd> <kbd>ESC</kbd>']:['Pedal derecho (GAS)','Desliza el volante','Mantén FRENO / R','Botón morado (LAUNCH · 2.5s)','Icono de cámara','↻ · Icono de audio','☰ Ajustes · ? Tutorial'];
+ let actions=['Acelerar','Girar','Freno y reversa','Launch Control (1 uso)','Cámara','Retrovisor','Reiniciar / Audio','Clima / Pausa'];
+ let values=i===2?['<kbd>W</kbd> <kbd>↑</kbd>','<kbd>A</kbd> <kbd>D</kbd> o <kbd>←</kbd> <kbd>→</kbd>','<kbd>S</kbd> <kbd>↓</kbd>','<kbd>L</kbd> <kbd>SHIFT</kbd> (2.5s) · <kbd>ESPACIO</kbd> Drift','<kbd>C</kbd>','Mantén <kbd>V</kbd>','<kbd>R</kbd> <kbd>M</kbd>','<kbd>1–5</kbd> <kbd>ESC</kbd>']:['Pedal derecho (GAS)','Desliza el volante','Mantén FRENO / R','Botón morado (LAUNCH · 2.5s)','Icono de cámara','Mantén el icono de espejo','↻ · Icono de audio','☰ Ajustes · ? Tutorial'];
  document.querySelector('#buttons').innerHTML=actions.map((t,k)=>'<div><dt>'+t+'</dt><dd>'+values[k]+'</dd></div>').join('');
  document.querySelector('#note').textContent=i===2?'Arrastra el ratón para mirar alrededor del auto. Pulsa H para ocultar o mostrar los controles en pantalla. Al entrar por primera vez tendrás un tutorial interactivo en pista.':'Usa los dos pulgares. También puedes deslizar sobre el freno mientras lo mantienes pulsado. Ajusta la sensibilidad desde ☰ Ajustes y repite el tutorial con ?.'}
 devices.forEach((b,i)=>b.onclick=()=>show(i));

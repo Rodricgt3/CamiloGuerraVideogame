@@ -61,8 +61,8 @@
       id: 'cam',
       desktop: {
         title: 'Cámara y atajos',
-        desc: 'Pulsa C para vista de capó, 1–4 para ambiente, R para reiniciar y ESC para pausa.',
-        keys: ['C', '1–4', 'R', 'ESC'],
+        desc: 'Pulsa C para vista de capó, mantén V para mirar atrás, 1–5 para clima, R para reiniciar y ESC para pausa.',
+        keys: ['C', '1–5', 'R', 'ESC'],
         button: '¡Listo, a correr!',
       },
       touch: {
@@ -197,7 +197,7 @@
           ['Freno de mano', 'Espacio'],
           ['Cámara (Capó)', 'C'],
           ['Mirar alrededor', 'Arrastrar ratón'],
-          ['Ambiente / Pausa', '1–4  ·  ESC  ·  M Audio  ·  R Reiniciar'],
+          ['Clima / Pausa', '1–5  ·  ESC  ·  M Audio  ·  R Reiniciar'],
         ];
 
     ref.innerHTML =
@@ -219,7 +219,7 @@
     KeyR: 'R',
     KeyM: 'M',
     Escape: 'ESC',
-    Digit1: '1-4', Digit2: '1-4', Digit3: '1-4', Digit4: '1-4', Digit5: '1-4',
+    Digit1: '1-5', Digit2: '1-5', Digit3: '1-5', Digit4: '1-5', Digit5: '1-5',
   };
 
   function setKeyState(code, on) {

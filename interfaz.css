@@ -1,0 +1,103 @@
+/* Menús y pausa. El taller mantiene sus propios controles. */
+:root{--panel:#0b1421;--stroke:#ffffff26;--active:#5ee5ff;--go:#ffca40}
+#home #list :is(#pista,#modoBtn,#coleccion,#garage){
+ background:linear-gradient(115deg,#192e45f7,#091220fa);
+ border:1px solid #d6edff47;border-bottom:3px solid var(--accentBar,#6edaff);
+ border-radius:10px;box-shadow:0 5px 20px #03071288;gap:.8vw;
+}
+#home #list #garage{--accentBar:#ba9aff}
+#home #list #modoBtn{--accentBar:#ffe092}
+#home #list #pista{--accentBar:#8df3cb}
+#home #list :is(#pista,#modoBtn,#coleccion,#garage) span{color:var(--accentBar,#6edaff)}
+#home #list #play{border-radius:10px;background:linear-gradient(120deg,#ffe783,#ffb226 87%,#ffd056 87%);border:1px solid #fff8;box-shadow:0 6px 18px #130b0488}
+#home #list :is(#prefs,#records,#guide){border-radius:9px;background:#07111fda}
+#home #list #pista small,#home #list #modoBtn small{color:#b3cadf;font-size:clamp(9px,.86vw,14px);margin-bottom:.4vh}
+#home #list button:enabled:hover{border-color:#fff}
+#home #list button:focus-visible,dialog button:focus-visible,#options button:focus-visible{outline:2px solid white;outline-offset:2px}
+dialog:is(#catalogo,#modePanel,#circuitos){border:1px solid #7cb4df55;background:linear-gradient(140deg,#14263b,#091423 60%);border-radius:16px;color:white;box-shadow:0 22px 60px #01040aba}
+dialog::backdrop{backdrop-filter:none;background:#040914df}
+#modePanel,#circuitos{box-sizing:border-box;width:min(92vw,940px);padding:clamp(12px,3dvh,30px);max-height:92dvh;overflow:auto;touch-action:pan-y}
+.titleModes,#circuitos form{display:flex;align-items:center;justify-content:space-between}
+#circuitos form{flex-direction:row-reverse}
+#circuitos form strong,.titleModes h2{font:italic 900 clamp(18px,4.6dvh,35px) Arial;letter-spacing:-.035em;text-transform:uppercase}
+#circuitos form button,#closeModes,#catalogo #cerrar{background:#ffffff10;border:1px solid var(--stroke);border-radius:8px;margin:0}
+#circuitos[open]{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vw}
+#circuitos form{grid-column:1/-1}
+#circuitos>button,#modeGrid button{border:1px solid #b4deff36;border-radius:11px;background:linear-gradient(135deg,#243951,#112035);padding:clamp(10px,1.45vw,20px);text-align:left}
+#circuitos>button{position:relative;min-width:0;margin:0;font:italic 900 clamp(15px,2.75vw,30px) Arial;color:white}
+#circuitos>button svg{display:block;width:100%;height:min(35dvh,23vw,265px);color:#71d9ff;margin:1vh auto 2vh}
+#circuitos>button:nth-child(3) svg{color:#7fe1bb}
+#circuitos>button:nth-child(4) svg{color:#d99aff}
+#circuitos>button span{position:absolute;top:10px;right:12px;font:700 clamp(10px,1vw,14px) Arial;color:#daeafb}
+#circuitos>button small{color:#bfcede;font-size:clamp(10px,1.3vw,16px)}
+#circuitos>button[aria-pressed=true],#modeGrid [aria-pressed=true]{border-color:var(--active);box-shadow:inset 0 0 0 1px var(--active);background-color:#0e4960}
+#circuitos>button[aria-pressed=true]:before{content:'✓';position:absolute;top:9px;left:10px;background:var(--active);color:#082033;border-radius:50%;padding:3px 6px;font:900 12px Arial}
+#modeGrid button{color:#d0deed;font-size:clamp(11px,1.26vw,16px)}
+#modeGrid button:first-child{background:linear-gradient(90deg,#103952,#0b2437c9 55%,#14293b30),url('autos/jesko.jpg') right 57%/cover;padding-right:22%}
+#modeGrid button svg{width:clamp(20px,4.6dvh,36px);height:auto;margin-bottom:.65vh;display:block;color:var(--active)}
+#modeGrid button:nth-child(3) svg{color:#cca7ff}
+#modeGrid button:nth-child(4) svg{color:#ffce54}
+#modeGrid button:nth-child(5) svg{color:#85e6bf}
+#modeGrid button b{font-size:clamp(14px,1.85vw,24px)}
+#npcLevel{color:#c6d7eb;font-size:clamp(12px,1.3vw,16px)}
+#catalogo #foto{object-fit:contain;background:#0a1220;mask-image:linear-gradient(90deg,transparent 17%,black 30% 70%,transparent 83%)}
+#catalogo #expositor{background:radial-gradient(ellipse,#20384e,#0a1220)}
+#catalogo #fichas button{border-radius:8px}
+#catalogo #fichas img{transform:scale(1.15)}
+#catalogo #fichas [aria-pressed=true]{border-color:var(--active);box-shadow:0 0 10px #14baf373}
+#catalogo #fichas span{font-size:clamp(9px,1.1vw,14px)}
+#catalogo #elegir,#options[data-panel=prefs] #done{background:var(--go);color:#0b1727}
+#options[data-panel=prefs]{background:linear-gradient(135deg,#142337,#09121f);border:1px solid #9abbd54d;border-radius:16px;backdrop-filter:none;max-height:89dvh}
+#options[data-panel=prefs] #optTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#options[data-panel=prefs] #optTabs button{min-width:0;padding:6px 1px;font-size:clamp(9px,1.2vw,13px);letter-spacing:0;min-height:36px}
+#options[data-panel=prefs] :is(#optTabs button[aria-selected=true],.opt-pane button.active,#fpsChoice button[aria-pressed=true]){background:var(--active)!important;color:#08172a!important;box-shadow:none!important}
+#fpsChoice{display:flex;gap:10px;margin-top:10px}
+#options #fpsChoice button{flex:1;min-height:62px;font-size:15px}
+#fpsChoice small{font:bold 12px Arial;color:inherit;letter-spacing:.04em}
+#options [data-pane=power] p{color:#d5e1ea;letter-spacing:0;line-height:1.5}
+#loading.intro-done,#loading.fade #introReel{animation:none;visibility:hidden}
+@media(max-height:420px){
+ #modeGrid{gap:6px;margin:7px 0}
+ #modeGrid button{padding:8px 9px}
+ #modeGrid button svg{float:right;width:17px;margin-left:2px}
+ #modeGrid button:first-child svg{display:none}
+ #modeGrid button:first-child{padding-right:11%}
+ #quickLevel{font-size:14px;padding:5px 10px}
+ #catalogo #expositor #foto{object-fit:cover}
+ #options[data-panel=prefs] #optTabs button{font-size:10px}
+}
+@media(orientation:portrait){
+ #modeGrid button svg{float:right}
+ #circuitos[open]{grid-template-columns:1fr}
+ #circuitos>button svg{float:left;width:26%;height:11dvh;margin:0 4vw 0 0}
+ #circuitos>button{padding:3vh 8px}
+ #catalogo #foto{mask-image:none}
+}
+body:not(.lobby):has(#options:not([hidden])) :is(aside,#gp,#drive,#toolbar,#damage){display:none!important}
+#options[data-panel=prefs] #optTabs button{touch-action:manipulation}
+body #home #list{grid-template-columns:1fr 1fr 1.4fr!important;grid-template-rows:auto!important}
+#home #list #coleccion{grid-area:1/1!important}
+#home #list #garage{grid-area:1/2!important}
+#home #list #play{grid-area:1/3!important}
+#options #skillGP,.lobby #options [data-tab=env],.lobby #options #restartRace,#modePanel #npcLevel[hidden]{display:none!important}
+.lobby #options #optTabs{grid-template-columns:repeat(3,1fr)}
+#toolbar #rear{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#modePanel{--gap:clamp(5px,1.5dvh,16px);padding:var(--gap);width:min(94vw,960px);max-height:96dvh}
+#modePanel .titleModes h2{font-size:clamp(16px,3.5dvh,26px)}
+#modePanel :is(#routes,#modeGrid,#choices,#forecast){display:grid;grid-auto-columns:1fr;grid-auto-flow:column;grid-template-columns:none;gap:var(--gap);margin:0}
+#modePanel :is(#routes,#modeGrid){margin-top:var(--gap)}
+#modePanel button:is([data-track],[data-pick]),#modePanel .config button,#modePanel #closeModes{
+ border:1px solid #45607a;border-radius:8px;background:#1b3047;color:#dae8ff;min-width:0;padding:5px;grid-column:auto;text-align:center;font:700 clamp(11px,1.45vw,16px) system-ui;min-height:clamp(34px,6dvh,54px)}
+#modePanel #routes svg{height:clamp(42px,10dvh,90px);width:32%;float:left;color:#83d3ff}
+#modePanel #routes :is(small,span){display:block;font-size:.8em;font-weight:500}
+#modePanel #modeGrid button{font-size:0}
+#modePanel #modeGrid button b{font:700 clamp(11px,1.5vw,16px) system-ui;display:block;margin:0}
+#modePanel #modeGrid button svg{display:block;float:none;margin:0 auto 3px;width:clamp(17px,4dvh,30px)}
+#modePanel :is(#routes,#modeGrid,.config) button[aria-pressed=true]{border-color:#6de7ff;box-shadow:inset 0 0 0 1px #6de7ff;background:#15496a;color:white}
+#modePanel button:disabled{opacity:.38}
+#modeHint{color:#afe6fb;margin:var(--gap) 0;font-size:clamp(12px,1.4vw,16px)}
+#modePanel .config{display:grid;grid-template-columns:auto 1fr;gap:var(--gap);align-items:center;font-size:clamp(12px,1.5vw,16px)}
+#modePanel .raceActions{display:flex;align-items:center;justify-content:space-between;margin-top:var(--gap);gap:8px}
+#modePanel #launchRace{background:linear-gradient(115deg,#ffe47e,#ffad19);color:#151921;padding:0 4%;height:clamp(40px,7dvh,62px);border:0;border-radius:8px;font:bold clamp(14px,2vw,21px) system-ui;margin-left:auto}
+@media(max-height:420px){#modePanel #modeGrid button svg,#modePanel #routes small{display:none}#modePanel #routes svg{height:32px}#modePanel #closeModes{min-height:30px}}
+@media(orientation:portrait){#modePanel .config{grid-template-columns:1fr}#modePanel #modeGrid{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}#modePanel #routes svg{float:none;display:block;margin:auto}#modePanel #forecast{grid-template-columns:repeat(3,1fr);grid-auto-flow:row}}

@@ -23,12 +23,16 @@ const flota=(()=>{
    if(hit){ready.add(file);status();if(bg)return;try{return await hit.arrayBuffer()}catch{await cache.delete(file)}}
   }
   if(bg&&!cache)return;
-  if(job?.file===file){job.visible=!bg;return job.done}
+  if(job?.file===file){const result=await job.done;return result||load(file,bg)}
   if(!bg)job?.controller.abort();
   const controller=new AbortController();
   const done=(async()=>{
    const r=await fetch(file,{signal:controller.signal,priority:bg?'low':'high'});
    if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error(file);
+   if(bg&&cache){
+    await cache.put(file,r);
+    ready.add(file);status();return null
+   }
    const total=Number(r.headers.get('content-length'));
    let buffer;
    if(!r.body)buffer=await r.arrayBuffer();
@@ -61,7 +65,8 @@ const flota=(()=>{
   if(!await disk||navigator.connection?.saveData){document.getElementById('descargas').textContent='Carga bajo demanda';return}
   for(const file of files){
    while(!ready.has(file)){
-    await wait(120);
+    await wait(550);
+    if(document.hidden)continue;
     if(foreground)continue;
     try{await load(file,true);break}catch(e){if(e.name!=='AbortError')break}
    }
