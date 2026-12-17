@@ -5611,7 +5611,7 @@ function spawnRivals(){
  for(const r of rivals)r.mesh.visible=enabled;
  if(!enabled){showPhase('');return}
  showPhase('intro');gridClock=raceClock=0;orderKey='';
- const pool=upcomingGrid||drawGrid();
+ const pool=upcomingGrid&&!upcomingGrid.includes(active)?upcomingGrid:drawGrid();
  upcomingGrid=null;
  prepareModels(pool);
  try{sessionStorage.lastGrid=JSON.stringify(pool.slice(0,3))}catch{}
@@ -6294,7 +6294,7 @@ function records(){
  $('stats').innerHTML='<h3>MEJOR VUELTA</h3><strong>'+t+'</strong><p>Con '+spec.name+': '+(myCar?stamp(myCar):'--:--.---')+' · Sesión: '+(isFinite(best)?stamp(best):'--:--.---')+'</p>'+(entries?'<div class="car-records">'+entries+'</div>':'')}
 records();
 function home(){
- setTimeout(()=>{if(!new URLSearchParams(location.search).has('salida'))anticipateGrid()},100);
+ if(!new URLSearchParams(location.search).has('salida'))setTimeout(anticipateGrid,100);
  invalidateView();saveDrift();
  options(false);lobby=true;audio?.suspend();$('home').hidden=false;document.body.classList.add('lobby');records();$('play').innerHTML='<span>▶</span>'+'Correr';progress=1;window.cgTutorial?.onLobby()}
 let tipTimer;
