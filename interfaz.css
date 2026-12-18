@@ -195,3 +195,9 @@ body:is(.lobby,.previa,.finalGP) #callout,body:has(#options:not([hidden])) #call
 body:is(.lobby,.previa,.finalGP) #callout,body:has(#options:not([hidden])) #callout{display:none!important}
 @keyframes callPop{from{opacity:0;transform:translateX(-50%) skew(-8deg) scale(1.25)}to{opacity:1;transform:translateX(-50%) skew(-8deg) scale(1)}}
 #boostNotice:not([hidden]){animation:none!important}}
+
+#fpsLabel{display:flex;align-items:center;gap:9px;min-height:42px;font:600 14px system-ui;cursor:pointer}
+#options #showFPS{width:20px;height:20px;margin:0;accent-color:#65eaff}
+#fpsMeter{position:fixed;z-index:12;top:max(5px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#85ffce;background:#05101de6;border:1px solid #83efc94d;border-radius:6px;padding:4px 8px;font:700 12px ui-monospace,monospace;pointer-events:none}
+body:is(.lobby,.finalGP,.filmGP) #fpsMeter,#fpsMeter[hidden]{display:none}
+@media (min-width:851px) and (min-height:561px) and (pointer:fine){#fpsMeter{top:68px}}
