@@ -1,4 +1,4 @@
-const CORE = 'rodricgt3-core-v13';
+const CORE = 'rodricgt3-core-v15';
 const AUTO_CACHE = 'cg-autos-1';
 const ASSETS = [
  './',
@@ -12,6 +12,8 @@ const ASSETS = [
  './tutorial.js',
  './motor.js',
  './game.js',
+ './npc-lod.js',
+ './meshopt_simplifier.js',
  './parrilla.css',
  './interfaz.css',
  './three.js',
@@ -42,6 +44,9 @@ const ASSETS = [
  './loading/load4.jpg',
  './loading/load5.jpg',
  './loading/load6.jpg',
+ './loading/showcase-tokyo.jpg',
+ './loading/showcase-circuit.jpg',
+ './loading/showcase-garage.jpg',
  './autos/apollo.jpg',
  './autos/audi.jpg',
  './autos/c8.jpg',

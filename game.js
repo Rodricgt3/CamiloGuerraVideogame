@@ -5390,16 +5390,16 @@ function setNpcCount(n){
 // Perfil por metro. Se calcula al formar la parrilla, nunca según la posición en carrera.
 const curvature=pts.slice(0,N).map((_,i)=>tang[(i+N-4)%N].angleTo(tang[(i+4)%N])/8);
 function matchPace(r,level,slot){
- const margin=1-slot*.004;
- r.power=spec.accel*[.95,1.04,1.10][level]*margin;
- const grip=spec.grip*[1.22,1.48,1.76][level]*margin;
- const limit=spec.limit*[.94,1.00,1.03][level];
+ const margin=1-slot*.006;
+ r.power=spec.accel*[.76,.87,.96][level]*margin;
+ const grip=spec.grip*[.48,.64,.80][level]*margin;
+ const limit=spec.limit*[.78,.87,.95][level];
  const speeds=r.pace??=new Float32Array(N);
  for(let i=0;i<N;i++)speeds[i]=Math.min(limit,Math.sqrt(grip/Math.max(.001,curvature[i])));
  // Dos recorridos para propagar frenadas y aceleraciones a través de la meta.
  for(let j=2*N-1;j>=0;j--){
   const i=j%N;
-  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[11,14,17.5][level]))
+  speeds[i]=Math.min(speeds[i],Math.sqrt(speeds[(i+1)%N]**2+2*[7,8.5,10][level]))
  }
  for(let j=0;j<2*N;j++){
   const i=j%N,v=speeds[(i+N-1)%N];
@@ -5408,9 +5408,9 @@ function matchPace(r,level,slot){
  const best=Number(carLaps[trackId+':'+active]);
  let seconds=0;
  for(const speed of speeds)seconds+=1/speed;
- const goal=best*[1.06,.99,.94][level]/margin;
- r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.80,1.35):1;
- r.reaction=[.28,.12,.05][level]+slot*.02
+ const goal=best*[1.17,1.085,1.03][level]/margin+(1.2+.1*npcCount)/totalLaps;
+ r.factor=Number.isFinite(best)&&best>0?clamp(seconds/goal,.35,1):1;
+ r.reaction=[.5,.35,.22][level]+slot*.02
 }
 function npcAccel(r,speed,mult=1){
  return r.power*mult*Math.min(1,26/(speed+.1))-speed*(.013+.00073*speed)
@@ -5462,15 +5462,8 @@ function advanceNPC(r,dt,clock){
  if(clock<r.reaction)return;
  const boosting=r.boost>0;
  if(boosting)r.boost=Math.max(0,r.boost-dt);
- let target=r.pace[i]*r.factor*(boosting?1.24:1);
- if(boosting)target=clamp(Math.max(target,r.speed+18),0,spec.limit*1.22);
- // Errores humanos poco frecuentes en Experto, más notorios en Fácil/Normal
- if(!r.errAt)r.errAt=clock+([10,24,42][gridLevel]||24)+Math.random()*14;
- if(clock>=r.errAt){
-  r.errEnd=clock+.65;r.errAt=clock+([11,26,45][gridLevel]||26)+Math.random()*16;
-  r.targetLane=clamp(r.lane+(Math.random()>.5?3.4:-3.4),-8.2,8.2);
- }
- if(r.errEnd&&clock<r.errEnd)target*=.95;
+ let target=r.pace[i]*r.factor;
+ if(boosting)target=Math.min(spec.limit*1.22,target*1.08);
  // Rebase inteligente y choques físicos reales entre NPCs
  for(const other of rivals){
   if(other===r||other.finish)continue;
@@ -5483,12 +5476,11 @@ function advanceNPC(r,dt,clock){
    const push=lat>=0?-1:1;
    r.lane=clamp(r.lane+push*1.2,-8,8);other.lane=clamp(other.lane-push*1.2,-8,8);
    if(gap>0){other.speed=Math.min(spec.limit*1.1,other.speed+Math.max(0,r.speed-other.speed)*.45);r.speed*=.88}
-   if((x-r.wx)**2+(z-r.wz)**2<3600)for(let k=0;k<4;k++)debris.push({p:V(r.wx,.45,r.wz),v:V((rand()-.5)*6,2+rand()*3,(rand()-.5)*6),life:.25});
+   if(!me.finish&&(x-r.wx)**2+(z-r.wz)**2<3600)for(let k=0;k<4;k++)debris.push({p:V(r.wx,.45,r.wz),v:V((rand()-.5)*6,2+rand()*3,(rand()-.5)*6),life:.25});
   }
  }
- const accelMult=boosting?1.85:1.25;
- const maxUp=boosting?Math.max(12,npcAccel(r,r.speed,1.85))*dt:Math.max(4,npcAccel(r,r.speed,accelMult))*dt;
- r.speed+=clamp(target-r.speed,(boosting?-4:-15)*dt,maxUp);
+ const maxUp=Math.max(0,npcAccel(r,r.speed,boosting?gpBoost:1))*dt;
+ r.speed+=clamp(target-r.speed,-13*dt,maxUp);
  r.lane=mix(r.lane,r.targetLane,1-Math.exp(-dt*1.75));
  r.distance+=r.speed*dt;
  r.s=(r.distance+N)%N;
@@ -5559,7 +5551,9 @@ function drawFilm(now){
 }
 
 function podium(){
- me.finish=raceClock;
+ for(const r of rivals)setDetail(r,false);
+ if(me.finish==null)me.finish=raceClock;
+ board();
  // Completar la simulación de quienes siguen en pista sin hacer esperar al jugador.
  for(let t=raceClock;t<raceClock+180&&rivals.some(r=>!r.finish);){
   t+=1/60;for(const r of rivals)if(!r.finish)advanceNPC(r,1/60,t)
@@ -5616,13 +5610,60 @@ function drawGrid(){
  }
  return chosen
 }
+// Un trabajo en vuelo limita las copias de geometría en móviles.
+const lodQueue=[];
+let lodWorker,lodJob;
+function pumpLod(){
+ if(lodJob||lodWorker===false)return;
+ while(lodQueue.length){
+  const job=lodQueue.shift();
+  if(job.r.real!==job.root)continue;
+  try{
+   if(!lodWorker){
+    lodWorker=new Worker('./npc-lod.js');
+    lodWorker.onerror=()=>{lodWorker.terminate();lodWorker=false;lodJob=null;lodQueue.length=0};
+    lodWorker.onmessage=({data})=>{
+     const {root,r,geo,full}=lodJob;
+     if(data&&r.real===root){
+      const entry={geo,full,low:new T.BufferAttribute(data,1)};
+      r.details.push(entry);
+      if(r.far)geo.setIndex(entry.low)
+     }
+     lodJob=null;pumpLod()
+    }
+   }
+   const index=new Uint32Array(job.full.array),position=job.geo.attributes.position.array.slice();
+   lodJob=job;lodWorker.postMessage({index,position},[index.buffer,position.buffer]);return
+  }catch{lodJob=null;lodWorker=false;lodQueue.length=0;return}
+ }
+}
+function queueDetails(r){
+ if(r.details||!r.real||npcCount<=4||lodWorker===false)return;
+ r.details=[];r.far=false;
+ r.real.traverse(o=>{
+  if(!o.isMesh||!o.geometry.index||o.geometry.index.count<4500)return;
+  lodQueue.push({r,root:r.real,geo:o.geometry,full:o.geometry.index})
+ });
+ lodQueue.sort((a,b)=>b.full.count-a.full.count);pumpLod()
+}
+function setDetail(r,far){
+ if(!r.details||r.far===far)return;
+ r.far=far;
+ for(const d of r.details)d.geo.setIndex(far?d.low:d.full)
+}
+function disposeRival(r){
+ if(!r.real)return;
+ // Liberar ambos índices GPU al retirar el vehículo.
+ for(const d of r.details||[]){d.geo.setIndex(d.low);d.geo.dispose();d.geo.setIndex(d.full)}
+ r.details=null;releaseVehicle(r.real);r.real=null;r.wheels=[]
+}
 function prepareModels(pool){
  const pending=[];
  rivals.forEach((r,i)=>{
   const key=pool[i];
   if(!r.colors)r.colors={paint:{value:V()},rim:{value:V()},trim:{value:V()}};
-  if(r.key===key&&r.real)return;
-  if(r.real)releaseVehicle(r.real);
+  if(r.key===key&&r.real){queueDetails(r);return}
+  if(r.real)disposeRival(r);
   r.real=null;r.key=key;r.name=lineup[key].name;r.wheels=[];r.mesh.visible=false;
   pending.push({r,key})
  });
@@ -5662,7 +5703,7 @@ async function loadGrid(pending){
       const model=await buildCar(buf,key,r);
       if(!gridNeeded(r,key)){releaseVehicle(model.car);return}
       for(const mat of model.finishes)mat.envMap=probe.texture;
-      r.real=model.car;r.wheels=model.wheels;r.mesh.add(r.real);r.mesh.visible=gameMode==="npc"
+      r.real=model.car;r.wheels=model.wheels;r.mesh.add(r.real);r.mesh.visible=gameMode==="npc";queueDetails(r)
      });
      assembly=task.catch(()=>{});
      await task;break
@@ -5691,11 +5732,11 @@ function spawnRivals(){
   r.distance=-(3+i*3);r.finish=null;r.s=N+r.distance;r.lane=r.targetLane=i%2?2.8:-2.8;
   r.rank=r.prevRank=i+1;
   if(r.player){
-   r.key=active;r.name=lineup[active].name;idx=Math.floor(r.s)%N;
+   r.completed=0;r.lapStart=0;r.key=active;r.name=lineup[active].name;idx=Math.floor(r.s)%N;
    x=pts[idx].x+side[idx].x*r.lane;z=pts[idx].z+side[idx].z*r.lane;
    yaw=camYaw=Math.atan2(tang[idx].x,-tang[idx].z);return
   }
-  r.speed=0;matchPace(r,gridLevel,i);
+  r.roll=0;r.speed=0;matchPace(r,gridLevel,i);
   r.errAt=0;r.errEnd=0;r.launchAt=4+Math.random()*Math.max(16,totalLaps*22);r.boost=0;
   const tint=(h,s,l)=>'#'+new T.Color().setHSL(h,s,l,T.SRGBColorSpace).getHexString();
   const scheme=[tint(hue+i/3,.68+Math.random()*.32,.36+Math.random()*.26),tint(Math.random(),Math.random()*.6,.16+Math.random()*.65),tint(Math.random(),.8,.42)];
@@ -5707,6 +5748,22 @@ function spawnRivals(){
  updateRivals(0);board()
 }
 const tmpP=V(),tmpS=V(),tmpT=V();
+// Las colisiones se calculan a 120 Hz. Las matrices solo cambian al dibujar.
+const npcFrustum=new T.Frustum(),npcMatrix=new T.Matrix4(),npcBounds=new T.Sphere(V(),3.6);
+function drawRivals(){
+ if(gameMode!=='npc')return;
+ camera.updateMatrixWorld();
+ npcFrustum.setFromProjectionMatrix(npcMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ for(const r of rivals){
+  const d2=(x-r.wx)**2+(z-r.wz)**2;
+  npcBounds.center.set(r.wx,1,r.wz);
+  r.mesh.visible=!!r.real&&!r.finish&&d2<(npcCount>4?72:85)**2&&npcFrustum.intersectsSphere(npcBounds);
+  setDetail(r,npcCount>4&&d2>(r.far?100:144));
+  if(!r.mesh.visible)continue;
+  r.mesh.position.set(r.wx,0,r.wz);r.mesh.rotation.y=-r.wyaw;
+  for(const w of r.wheels)w.wheel.rotation.x=-r.roll/w.y
+ }
+}
 function updateRivals(dt){
  const show=gameMode==='npc';
  for(const r of rivals){
@@ -5714,21 +5771,15 @@ function updateRivals(dt){
   if(r.finish){r.mesh.visible=false;continue}
   if(started){
    advanceNPC(r,dt,raceClock);
-   for(const w of r.wheels||[])w.wheel.rotation.x-=r.speed*dt/w.y
+   r.roll=(r.roll||0)+r.speed*dt
   }
   const i0=Math.floor(r.s)%N,i1=(i0+1)%N,f=r.s-Math.floor(r.s);
   const p=tmpP.lerpVectors(pts[i0],pts[i1],f),sd=tmpS.lerpVectors(side[i0],side[i1],f).normalize(),tg=tmpT.lerpVectors(tang[i0],tang[i1],f).normalize();
   const rx=p.x+sd.x*r.lane,rz=p.z+sd.z*r.lane,ryaw=Math.atan2(tg.x,-tg.z);
   r.wx=rx;r.wz=rz;r.wyaw=ryaw;
-  r.mesh.position.set(rx,0,rz);r.mesh.rotation.set(0,-ryaw,0);
-  const cullSq=(npcCount>4?72:85)**2;
-  const distant=(x-rx)**2+(z-rz)**2>cullSq;
-
-  r.mesh.visible=!distant;
-  if(!r.mesh.visible)continue;
-  if(started){
+  if((x-rx)**2+(z-rz)**2>49)continue;
+  if(started&&!me.finish){
    // Buscar el punto de contacto más profundo entre los perfiles de ambos autos.
-   if((x-rx)**2+(z-rz)**2>49)continue;
    const sn=Math.sin(yaw),cs=Math.cos(yaw);
    let depth=0,nx=0,nz=0,px=0,pz=0;
    for(const [a,ra] of (audi?wagon:spec.hitbox)){
@@ -5761,7 +5812,7 @@ function updateRivals(dt){
  }
 }
 let launchLeft=1,launchHold=false,launchPID=null,launchTimer=0,launchSmooth=0,flameT=0;
-const gpBoost=1.14,boostSeconds=2.5;
+const gpBoost=1.65,boostSeconds=2.5;
 let npcCharging=null,chargeRemaining=0,nextLaunch=0;
 const boostNotice=$('boostNotice'),boostBar=boostNotice.querySelector('i');
 let chargeDuration=0,boostHide;
@@ -5888,11 +5939,11 @@ function launchNotice(name){
 }
 function holdGrid(dt){
  if(launchHold)rpm=mix(rpm,8250+620*Math.sin(performance.now()*.055),dt*24);
- if(!npcCharging&&raceClock>=nextLaunch){
+ if(!npcCharging&&!launchHold&&launchTimer<=0&&raceClock>=nextLaunch){
   const r=rivals.find(r=>!r.finish&&raceClock>=r.launchAt&&r.speed>6&&
    r.pace[(Math.floor(r.s)+8)%N]>18);
   if(!r){nextLaunch=raceClock+.35;return}
-  npcCharging=r;r.launchAt=Infinity;chargeRemaining=1+Math.random()*2.5;r.revNext=0;
+  npcCharging=r;r.launchAt=Infinity;chargeRemaining=.25+Math.random()*.20;r.revNext=0;
   showBoost(r);npcLaunchSound(r,'rev')
  }
  if(npcCharging){
@@ -6143,10 +6194,31 @@ onkeydown=e=>{
  if(!audio&&window.AudioContext)sound();if(audio)audio.resume()};
 onkeyup=e=>{keys[e.code]=false;if((e.code==='KeyL'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&launchPID==='key')releaseLaunchHold()};onblur=()=>{releaseAll();if(audio)audio.suspend()};
 const stamp=t=>new Date(t*1000).toISOString().slice(14,23);
+// La muestra más cercana puede pasar a cero antes de cruzar la línea real.
+function raceProgress(q,dt){
+ const prev=me.distance;
+ const distance=q+N*Math.round((prev-q)/N);
+ me.distance=distance;
+ const line=(me.completed+1)*N;
+ if(prev>=line||distance<line||me.finish!=null)return false;
+ const crossing=raceClock-dt*(distance-line)/(distance-prev);
+ me.completed++;
+ count=Math.min(totalLaps,me.completed+1);
+ const lapTime=crossing-me.lapStart;
+ me.lapStart=crossing;
+ laps.unshift({count:me.completed,time:lapTime});laps.length=Math.min(6,laps.length);
+ if(me.completed===totalLaps){
+  me.finish=crossing;me.distance=line;
+  return true
+ }
+ return false
+}
 function physics(dt){
  if(phase&&phase!=='running')return;
- if(phase)holdGrid(dt);
- if(phase&&(launchHold||npcCharging))dt*=.22;
+ if(phase){
+  holdGrid(dt);
+  if(launchHold||npcCharging)return
+ }
  if(phase){raceClock+=dt;time=raceClock}
  let gas=!!(held.throttle!=null||keys.KeyW||keys.ArrowUp),back=!!(held.stop!=null||keys.KeyS||keys.ArrowDown),hand=!!keys.Space||held.drift!=null,
  turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
@@ -6169,7 +6241,7 @@ function physics(dt){
  if(speed*ratios[gear-1]>21.8&&gear<7){gear++;if(rpm>6800)flameT=.12}
  if(speed*ratios[gear-1]<13&&gear>1)gear--;
  rpm=mix(rpm,clamp(900+speed*ratios[gear-1]*367+(gas||launchTimer>0?420:0)+(launchSmooth*650),920,9000),dt*15);
- let force=(gas||launchTimer>0)?spec.accel*Math.min(1,26/(speed+.1))*(launchTimer>0?1.65:1):back?-4:0;
+ let force=(gas||launchTimer>0)?spec.accel*Math.min(1,26/(speed+.1))*(launchTimer>0?gpBoost:1):back?-4:0;
  if(brake)force=-Math.sign(u)*Math.min(speed/dt,hand?6:13);
  else if(!gas&&!back&&launchTimer<=0)force=-Math.sign(u)*Math.min(speed/dt,1.4);
  force-=u*(.013+.00073*speed+(edge>9.44?.66:0));
@@ -6189,13 +6261,15 @@ function physics(dt){
  let next=idx,dist=Infinity;
  for(let k=-4;k<=4;k++){const n=(idx+k+N)%N,q=pts[n],d=(x-q.x)**2+(z-q.z)**2;if(d<dist){next=n;dist=d}}
  if(dist>144)next=nearest(x,z);
+ let finished=false;
  if(phase){
   const along=(x-pts[next].x)*tang[next].x+(z-pts[next].z)*tang[next].z;
   const q=next+along;
-  me.distance=q+N*Math.round((me.distance-q)/N);
+  finished=raceProgress(q,dt);
  }
  updateRivals(dt);
- collide(next);if(next>=N*(checkpoint+1)/4&&next<N*(checkpoint+1)/4+4)checkpoint++;
+ if(finished){time=me.finish;podium();return}
+ collide(next);if(!phase&&next>=N*(checkpoint+1)/4&&next<N*(checkpoint+1)/4+4)checkpoint++;
  if(gameMode==='drift'){
   const slip=Math.atan2(Math.abs(v),Math.max(1,u));
   if(u>5.55&&slip>.072&&Math.abs(spin)>.16&&edge<10&&cool<=0){
@@ -6219,9 +6293,7 @@ function physics(dt){
  if(gameMode==='race'&&time-ghostLastT>=.10&&ghostRec.length<7200){
   ghostLastT=time;ghostRec.push([+time.toFixed(2),+x.toFixed(2),+z.toFixed(2),+yaw.toFixed(3)]);
  }
- if(phase&&me.distance>=N*totalLaps&&checkpoint===3){podium();return}
- if(phase){count=clamp(Math.floor(Math.max(0,me.distance)/N)+1,1,totalLaps)}
- if((gameMode==='race'||gameMode==='npc')&&idx>N-5&&next<4&&checkpoint===3){
+ if(gameMode==='race'&&idx>N-5&&next<4&&checkpoint===3){
   if(gameMode==='race'){laps.unshift({count,time});laps.length=Math.min(6,laps.length);
   $('lapList').innerHTML=laps.map(l=>'<li class="'+(l.time===Math.min(...laps.map(a=>a.time))?'fast':'')+'">'+l.count+'　'+stamp(l.time)+'</li>').join('')}
   if(gameMode==='race'&&time<ghostTime&&ghostRec.length>10){
@@ -6592,7 +6664,7 @@ function prewarmRace(){
  sun.target.position.copy(car.position);sun.position.copy(car.position).add(lightDir);
  camera.position.set(pts[0].x,spec.height+.3,pts[0].z+spec.length*1.275);
  camera.lookAt(pts[0].x,0,pts[0].z-12);
- renderer.compile(scene,camera);
+ drawRivals();renderer.compile(scene,camera);
  renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);
  if(prev)prev.add(car);
 }
@@ -6715,8 +6787,8 @@ function frame(now){
  }
  camera.fov=lookingBack?83:(hood?73:48)+f*22+launchSmooth*11;camera.updateProjectionMatrix();fx.uniforms.velocity.value=Math.min(1.45,f+launchSmooth*.68);
  if(gameMode==="race"){camera.updateMatrixWorld();locateGhost()}
- const simDt=(phase&&(launchHold||npcCharging))?dt*.22:dt;
- effects(simDt);weatherFX(simDt);gust(dt);updateHoloFX(dt,now);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);schedule()}
+ const simDt=(phase&&(launchHold||npcCharging))?0:dt;
+ drawRivals();effects(simDt);weatherFX(simDt);gust(dt);updateHoloFX(dt,now);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);schedule()}
 installVehicle(await buildCar(glb,active),active);glb=null;
 
 try{mode=Number(localStorage.getItem('cgWeather'))&3;const ht=clamp(Number(localStorage.getItem('cgHorario'))||0,0,4);timeMode=tokyo?(ht>=2?ht:2):ht}catch{}

@@ -42,11 +42,23 @@ footer{padding-block:24px 44px;border-top:1px solid #ffffff1a;color:#afb9bf;just
 .socials{display:flex;gap:10px;align-items:center;font-size:11px;letter-spacing:.8px}
 .socials a{color:#bfd0e2;text-decoration:none;padding:6px 11px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1c;transition:all .15s}
 .socials a:hover{color:#081004;background:var(--lime);border-color:var(--lime)}
+.showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;margin-top:24px}
+.showcase figure{margin:0;position:relative;overflow:hidden;border-radius:18px;border:1px solid #ffffff24;background:#0c131e;box-shadow:0 14px 36px #0008}
+.showcase img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;transition:transform .35s}
+.showcase figure:hover img{transform:scale(1.04)}
+.showcase figcaption{position:absolute;inset:auto 0 0;padding:18px 16px 14px;background:linear-gradient(transparent,#050911eb 55%)}
+.showcase small{display:block;color:var(--ice);font-size:10px;letter-spacing:.14em;margin-bottom:3px}
+.showcase strong{display:block;font:italic 900 18px Arial;color:#fff}
 .escuela{margin-top:38px}.escuela small{color:var(--ice);letter-spacing:.18em}.escuela h2{font:italic 900 clamp(24px,3vw,42px) Arial;margin:8px 0 20px}.vistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.vistas figure{margin:0;overflow:hidden;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(150deg,#152336,#0c121b);box-shadow:0 14px 34px #0007}.vistas img{width:100%;display:block;transition:transform .3s}.vistas a:hover img{transform:scale(1.03)}.vistas figcaption{padding:20px;color:#e1eaf5;line-height:1.6}.vistas b{display:inline-block;padding:3px 9px;border-radius:6px;background:#5ae4ff1f;border:1px solid #5ae4ff44;font-size:11px;color:#66ddff;margin-bottom:10px;letter-spacing:.1em}.vistas figure+figure b{color:#ffcb52;background:#ffcb521f;border-color:#ffcb5244}.vistas a{display:block;overflow:hidden}</style></head>
 <body>
 <header><img src="logo.png" alt="RODRICGT3 Videogame"><b>VIDEOGAME</b><a href="#controls">Controles</a></header>
 <main>
 <div class="hero"><div><small>CONTRA NPC + CONTRARRELOJ　/　PEGASO + SIERRA + TOKYO NEON</small><h1>RODRICGT3<span>VIDEOGAME</span></h1><p>Carreras con rivales IA, Drift, 120m Drag y modo sin conexión.</p><div class="hero-chips"><span>16 Autos 3D</span><span>3 Circuitos</span><span>Hasta 8 NPCs</span><span>Launch Control</span><span>Offline PWA</span></div><div class="actions"><a id="playLink" class="go" href="juego.html">Jugar ahora <span>→</span></a><a href="#install">Instalar app</a></div></div></div>
+<div class="showcase" aria-label="Galería de pistas y garaje">
+<figure><img src="loading/showcase-tokyo.jpg" alt="Circuito nocturno Tokyo Neon"><figcaption><small>SOLO NOCHE · NEÓN + LLUVIA</small><strong>Tokyo Neon Expressway</strong></figcaption></figure>
+<figure><img src="loading/showcase-circuit.jpg" alt="Batalla contra rivales IA en pista"><figcaption><small>HASTA 8 RIVALES + LAUNCH CONTROL</small><strong>MDR Pegaso &amp; Sierra</strong></figcaption></figure>
+<figure><img src="loading/showcase-garage.jpg" alt="Garaje de personalización con 16 superautos"><figcaption><small>PINTURA + RINES + INTERIOR</small><strong>16 Superautos 3D</strong></figcaption></figure>
+</div>
 <div class="escuela"><small>ESCUELA DE MANEJO</small><h2>Cómo tomar una curva cerrada</h2>
 <div class="vistas">
 <figure><a href="mobile.jpg"><img src="mobile.jpg" alt="Vista móvil con volante y freno abajo a la izquierda"></a><figcaption><b>01　TELÉFONO</b>Suelta el acelerador. Mantén pulsado el freno izquierdo y desliza ese mismo dedo hacia donde quieras girar. Al salir, suelta el freno y acelera.</figcaption></figure>
