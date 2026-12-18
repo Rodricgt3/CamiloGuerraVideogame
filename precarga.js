@@ -84,11 +84,24 @@ const flota=(()=>{
   priority.set(file,work);return work
  }
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ let resumeDownloads=null;
+ function racing(busy){
+  if(busy){
+   if(!resumeDownloads){
+    let resume;
+    const wait=new Promise(resolve=>{resume=resolve});
+    resumeDownloads={wait,resume}
+   }
+  }else if(resumeDownloads){
+   resumeDownloads.resume();resumeDownloads=null
+  }
+ }
  async function start(){
   if(!await disk||navigator.connection?.saveData){document.getElementById('descargas').textContent='Carga bajo demanda';return}
   for(const file of files){
    while(!ready.has(file)){
     await wait(550);
+    if(resumeDownloads){await resumeDownloads.wait;continue}
     if(document.hidden)continue;
     if(foreground||job)continue;
     try{await load(file,true);break}catch(e){if(e.name!=='AbortError')break}
@@ -98,5 +111,5 @@ const flota=(()=>{
  function warm(file){
   if(!job&&!foreground&&!ready.has(file))load(file,true).catch(()=>{})
  }
- return {get,start,warm}
+ return {get,start,warm,racing}
 })();

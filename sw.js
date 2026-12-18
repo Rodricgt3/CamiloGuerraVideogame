@@ -1,4 +1,4 @@
-const CORE = 'rodricgt3-core-v16';
+const CORE = 'rodricgt3-core-v17';
 const AUTO_CACHE = 'cg-autos-1';
 const ASSETS = [
  './',
@@ -14,6 +14,7 @@ const ASSETS = [
  './game.js',
  './npc-lod.js',
  './meshopt_simplifier.js',
+ './meshopt_encoder.js',
  './parrilla.css',
  './interfaz.css',
  './three.js',

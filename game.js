@@ -5443,6 +5443,7 @@ function npcAccel(r,speed,mult=1){
 }
 let phase='',gridClock=0,raceClock=0,orderKey='',gridLoad=Promise.resolve();
 function showPhase(value){
+ flota.racing(mobileGPU&&npcCount>4&&!!value&&value!=='end');
  if(value!=='running')resetMeter();
  phase=value;
  const preview=value==='intro';
@@ -5648,12 +5649,16 @@ function pumpLod(){
   if(job.r.real!==job.root)continue;
   try{
    if(!lodWorker){
-    lodWorker=new Worker('./npc-lod.js');
+    lodWorker=new Worker('./npc-lod.js?v=2');
     lodWorker.onerror=()=>{lodWorker.terminate();lodWorker=false;lodJob=null;lodQueue.length=0};
     lodWorker.onmessage=({data})=>{
      const {root,r,geo,full}=lodJob;
-     if(data&&r.real===root){
-      const entry={geo,full,low:new T.BufferAttribute(data,1)};
+     if(data?.full&&r.real===root){
+      full.array.set(data.full);full.needsUpdate=true
+     }
+     if(data?.low&&r.real===root){
+      const low=full.array instanceof Uint16Array?new Uint16Array(data.low):data.low;
+      const entry={geo,full,low:new T.BufferAttribute(low,1)};
       r.details.push(entry);
       if(r.far)geo.setIndex(entry.low)
      }
@@ -5661,7 +5666,7 @@ function pumpLod(){
     }
    }
    const index=new Uint32Array(job.full.array),position=job.geo.attributes.position.array.slice();
-   lodJob=job;lodWorker.postMessage({index,position},[index.buffer,position.buffer]);return
+   lodJob=job;lodWorker.postMessage({index,position,opaque:job.opaque},[index.buffer,position.buffer]);return
   }catch{lodJob=null;lodWorker=false;lodQueue.length=0;return}
  }
 }
@@ -5670,7 +5675,7 @@ function queueDetails(r){
  r.details=[];r.far=false;
  r.real.traverse(o=>{
   if(!o.isMesh||!o.geometry.index||o.geometry.index.count<4500)return;
-  lodQueue.push({r,root:r.real,geo:o.geometry,full:o.geometry.index})
+  lodQueue.push({r,root:r.real,geo:o.geometry,full:o.geometry.index,opaque:mobileGPU&&!o.material.transparent&&!o.material.transmission})
  });
  lodQueue.sort((a,b)=>b.full.count-a.full.count);pumpLod()
 }
@@ -6412,6 +6417,12 @@ for(const list of batches.values()){
  let first=list[0],batch=new T.InstancedMesh(first.geometry,first.material,list.length);
  batch.castShadow=first.castShadow;batch.receiveShadow=true;
  list.forEach((o,i)=>{o.updateMatrix();batch.setMatrixAt(i,o.matrix);scene.remove(o)});scene.add(batch)}
+// Las instancias fijas de la pista no necesitan matrices nuevas por cámara.
+for(const obj of scene.children){
+ if(!obj.isInstancedMesh||obj===sparks||obj===flames||obj===smoke)continue;
+ obj.updateMatrixWorld(true);obj.matrixAutoUpdate=obj.matrixWorldAutoUpdate=false
+}
+batches.clear();
 const probe=new T.WebGLCubeRenderTarget(256,{type:rt.texture.type,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
 const reflection=new T.CubeCamera(.25,800,probe);reflection.position.copy(pts[0]).y+=1.2;
 function reflect(){
@@ -6433,6 +6444,26 @@ float fres=pow(1.-abs(normalize(cameraPosition-pos).y),3.);
 vec3 col=texture2D(tex,vec2(uv.x,1.-uv.y)+n*mix(.12,.009,pond)).rgb;
 gl_FragColor=vec4(col,wet*(.025+pond*.51+fres*.105)*smoothstep(0.,.06,uv.y));}`});
 strip(-8.2,8.2,.013,.013,pool);
+// En GPU por mosaicos no hace falta escribir la profundidad a memoria tras cada pasada.
+const gpu=renderer.getContext(),depthOnly=[gpu.DEPTH_ATTACHMENT];
+function discardDepth(){
+ if(mobileGPU&&gpu.invalidateFramebuffer)gpu.invalidateFramebuffer(gpu.FRAMEBUFFER,depthOnly)
+}
+let shadowView='';
+function renderTrack(){
+ const reflected=puddles();
+ // El reflejo acaba de actualizar todas las matrices de la escena.
+ if(reflected)scene.matrixWorldAutoUpdate=false;
+ if(mobileGPU&&phase){
+  const key=(phase==='intro'||phase==='lights'||(phase==='running'&&!u&&!v&&!spin&&!steer&&!bump&&!ax&&!ay&&!launchSmooth))
+   ?[active,x,z,yaw,mode,timeMode,phase].join('/'):'';
+  renderer.shadowMap.autoUpdate=!key||key!==shadowView;
+  shadowView=key
+ }else shadowView='';
+ renderer.setRenderTarget(rt);renderer.render(scene,camera);discardDepth();
+ scene.matrixWorldAutoUpdate=true;renderer.shadowMap.autoUpdate=true;
+ renderer.setRenderTarget(null);renderer.render(post,ortho)
+}
 function puddles(){
  if(!wet.value||!pool.visible)return;
  if(phase==='running'&&touchUI()&&Math.abs(u)<18&&mirrorTick++%2)return;
@@ -6441,8 +6472,8 @@ function puddles(){
  refCam.copy(camera);refCam.layers.set(0);refCam.far=360;refCam.updateProjectionMatrix();refCam.position.y*=-1;
  const dir=camera.getWorldDirection(V());dir.y*=-1;refCam.lookAt(dir.add(refCam.position));
  pool.visible=grass.visible=asphalt.visible=rubber.visible=false;
- renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirror);renderer.render(scene,refCam);renderer.shadowMap.autoUpdate=true;
- pool.visible=grass.visible=asphalt.visible=rubber.visible=true}
+ renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirror);renderer.render(scene,refCam);discardDepth();renderer.shadowMap.autoUpdate=true;
+ pool.visible=grass.visible=asphalt.visible=rubber.visible=true;return true}
 const fiesta=group();
 for(let i=0;i<19;i++){
  let a=i*2.4,g=group(fiesta);g.position.set(80+Math.sin(a)*220,26+rand()*69,Math.cos(a)*225);if(i<6)g.position.set([-94,-46,27,58,96,-15][i], [44,31,37,52,29,46][i],-105-i*15);
@@ -6773,7 +6804,7 @@ weather(0);let last=performance.now(),acc=0;
 let restingView='',detailView='',stillFrames=0;
 const mustRotate=matchMedia('(orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:850px)');
 mustRotate.addEventListener?.('change',resumeApp);
-function invalidateView(){restingView=detailView='';stillFrames=0;wake()}
+function invalidateView(){shadowView='';restingView=detailView='';stillFrames=0;wake()}
 renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
 renderer.domElement.addEventListener('webglcontextrestored',()=>{invalidateView();onresize();prewarmRace()});
 let lastDraw=0,nextHud=0;
@@ -6843,7 +6874,7 @@ function frame(now){
  camera.fov=lookingBack?83:(hood?73:48)+f*22+launchSmooth*11;camera.updateProjectionMatrix();fx.uniforms.velocity.value=Math.min(1.45,f+launchSmooth*.68);
  if(gameMode==="race"){camera.updateMatrixWorld();locateGhost()}
  const simDt=(phase&&(launchHold||npcCharging))?0:dt;
- drawRivals();effects(simDt);weatherFX(simDt);gust(dt);updateHoloFX(dt,now);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}puddles();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,ortho);sampleFPS(now);schedule()}
+ drawRivals();effects(simDt);weatherFX(simDt);gust(dt);updateHoloFX(dt,now);if(now>=nextHud||!started){hud();nextHud=now+1000/30-.8}renderTrack();sampleFPS(now);schedule()}
 installVehicle(await buildCar(glb,active),active);glb=null;
 
 try{mode=Number(localStorage.getItem('cgWeather'))&3;const ht=clamp(Number(localStorage.getItem('cgHorario'))||0,0,4);timeMode=tokyo?(ht>=2?ht:2):ht}catch{}
